@@ -11,11 +11,11 @@ function formatTime(iso) {
 }
 
 const STATUS_STYLE = {
-  booked: "bg-indigo-100 border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer",
+  booked: "bg-indigo-100 border-[#8A6A2E] text-[#1F2328] hover:bg-indigo-200 cursor-pointer",
   completed: "bg-emerald-100 border-emerald-300 text-emerald-900",
-  cancelled: "bg-slate-100 border-slate-200 text-slate-500 line-through",
+  cancelled: "bg-[#F5F3EE] border-[#D9D5CC] text-slate-500 line-through",
   cancelled_late: "bg-amber-100 border-amber-300 text-amber-900",
-  no_show: "bg-rose-100 border-rose-300 text-rose-900",
+  no_show: "bg-[#A32A2A] border-rose-300 text-rose-900",
 };
 
 export default function TimetableBoard() {
@@ -127,11 +127,11 @@ export default function TimetableBoard() {
             type="date"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+            className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm bg-white"
           />
           <button
             onClick={load}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFCABF] bg-white text-sm hover:bg-slate-50"
           >
             <RefreshCw className="w-4 h-4" /> Refresh
           </button>
@@ -139,13 +139,13 @@ export default function TimetableBoard() {
       </div>
 
       {toast && (
-        <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm">
+        <div className="p-3 rounded-xl bg-[#F0EEE8] border border-[#D9D5CC] text-[#1F2328] text-sm">
           {toast}
         </div>
       )}
 
       {/* Vehicle quick bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-3">
+      <div className="bg-white rounded-xl border border-[#D9D5CC] p-3">
         <div className="text-xs font-semibold text-slate-500 uppercase mb-2">Vehicles quick action</div>
         <div className="flex flex-wrap gap-2">
           {board.vehicles.map((v) => (
@@ -154,7 +154,7 @@ export default function TimetableBoard() {
               onClick={() => sendVehicleToGarage(v)}
               className={`text-xs px-2.5 py-1 rounded-lg border flex items-center gap-1 ${
                 v.status === "available"
-                  ? "bg-white border-slate-200 text-slate-700 hover:border-amber-400"
+                  ? "bg-white border-[#D9D5CC] text-slate-700 hover:border-amber-400"
                   : "bg-amber-50 border-amber-300 text-amber-800"
               }`}
               title="Send to garage & replan lessons"
@@ -170,9 +170,9 @@ export default function TimetableBoard() {
       {loading ? (
         <div className="text-center py-10 text-slate-500 text-sm">Loading timetable…</div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <div className="bg-white rounded-xl border border-[#D9D5CC] overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-[#D9D5CC]">
               <tr>
                 <th className="text-left px-4 py-2.5 font-semibold text-slate-700 w-56">Instructor</th>
                 <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Lessons</th>
@@ -190,7 +190,7 @@ export default function TimetableBoard() {
                       </div>
                       <button
                         onClick={() => markInstructorSick(inst)}
-                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50"
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border border-[#A32A2A] text-[#A32A2A] hover:bg-white"
                       >
                         <UserX className="w-3 h-3" /> Mark sick
                       </button>
@@ -206,7 +206,7 @@ export default function TimetableBoard() {
                               type="button"
                               disabled={l.status !== "booked"}
                               onClick={() => openLessonMove(l)}
-                              className={`text-left rounded-lg border px-2.5 py-1.5 text-xs transition ${STATUS_STYLE[l.status] || "bg-slate-100"}`}
+                              className={`text-left rounded-lg border px-2.5 py-1.5 text-xs transition ${STATUS_STYLE[l.status] || "bg-[#F5F3EE]"}`}
                             >
                               <div className="font-semibold">
                                 {formatTime(l.start_at)}–{formatTime(l.end_at)}
@@ -237,7 +237,7 @@ export default function TimetableBoard() {
             </p>
 
             {moveError && (
-              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+              <div className="p-2.5 rounded-lg bg-white border border-[#A32A2A] text-[#A32A2A] text-xs">
                 {moveError}
               </div>
             )}
@@ -250,7 +250,7 @@ export default function TimetableBoard() {
                   required
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -261,7 +261,7 @@ export default function TimetableBoard() {
                   required
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -271,7 +271,7 @@ export default function TimetableBoard() {
               <select
                 value={newInstId}
                 onChange={(e) => setNewInstId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
               >
                 {board.instructors.map((i) => (
                   <option key={i.id} value={i.id}>
@@ -286,7 +286,7 @@ export default function TimetableBoard() {
               <select
                 value={newVehId}
                 onChange={(e) => setNewVehId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
               >
                 {board.vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -300,14 +300,14 @@ export default function TimetableBoard() {
               <button
                 type="button"
                 onClick={() => setEditLesson(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700"
+                className="px-4 py-2 rounded-lg border border-[#CFCABF] text-sm text-slate-700"
               >
                 Cancel
               </button>
               <button
                 disabled={moving}
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650] disabled:opacity-50"
               >
                 {moving ? "Moving…" : "Save Move"}
               </button>

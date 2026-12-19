@@ -66,7 +66,7 @@ export default function PracticeTest() {
           <p className="text-xs text-slate-500">Pass mark: 60% • Ready for RTO LL: 2 attempts ≥ 80%</p>
         </div>
         {!result && (
-          <span className="rounded-lg bg-slate-100 px-3 py-1 font-mono text-sm font-semibold text-slate-700">
+          <span className="rounded-lg bg-[#F5F3EE] px-3 py-1 font-mono text-sm font-semibold text-slate-700">
             {mins}:{secs}
           </span>
         )}
@@ -100,7 +100,7 @@ export default function PracticeTest() {
 
           <div className="space-y-3">
             {result.review.map((r, i) => (
-              <div key={r.question_id} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div key={r.question_id} className="rounded-xl border border-[#D9D5CC] bg-white p-4">
                 <p className="text-sm font-semibold text-slate-900">
                   {i + 1}. {r.text}
                 </p>
@@ -113,7 +113,7 @@ export default function PracticeTest() {
           </div>
         </div>
       ) : current ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-5 shadow-sm space-y-4">
           <div className="flex flex-wrap gap-1.5">
             {questions.map((q, i) => (
               <button
@@ -145,7 +145,7 @@ export default function PracticeTest() {
                   className={`w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
                     selected
                       ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
+                      : "border-[#D9D5CC] bg-slate-50 text-slate-800 hover:bg-[#F5F3EE]"
                   }`}
                 >
                   {opt}
@@ -158,7 +158,7 @@ export default function PracticeTest() {
             <button
               disabled={idx === 0}
               onClick={() => setIdx((i) => i - 1)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium disabled:opacity-40"
+              className="rounded-lg border border-[#CFCABF] px-4 py-2 text-sm font-medium disabled:opacity-40"
             >
               Previous
             </button>
@@ -181,13 +181,13 @@ export default function PracticeTest() {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 text-sm text-slate-500">
           No practice questions seeded yet.
         </div>
       )}
 
       {attempts.length > 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4">
           <h3 className="mb-2 text-sm font-semibold text-slate-900">Past Attempts</h3>
           <div className="divide-y divide-slate-100 text-sm">
             {attempts.map((a) => (

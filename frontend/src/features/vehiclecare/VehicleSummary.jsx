@@ -14,7 +14,7 @@ export default function VehicleSummary() {
 
   return (
     <div className="mx-auto max-w-4xl p-4 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{data.vehicle.label}</h1>
           <p className="text-sm text-slate-500">
@@ -27,7 +27,7 @@ export default function VehicleSummary() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <h2 className="mb-2 text-base font-semibold text-slate-900">Documents</h2>
         <div className="divide-y divide-slate-100 text-sm">
           {data.documents.map((d) => (
@@ -41,7 +41,7 @@ export default function VehicleSummary() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
           <h2 className="mb-2 text-base font-semibold text-slate-900">Services</h2>
           <div className="divide-y divide-slate-100 text-sm">
             {data.services.map((s) => (
@@ -58,7 +58,7 @@ export default function VehicleSummary() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
           <h2 className="mb-2 text-base font-semibold text-slate-900">Fuel Logs</h2>
           <div className="divide-y divide-slate-100 text-sm">
             {data.fuel_logs.map((f) => (

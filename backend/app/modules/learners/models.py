@@ -58,6 +58,7 @@ class Enrollment(Base):
     status: Mapped[str] = mapped_column(String(30), default="pending_sign", nullable=False)  # pending_sign/active/completed/cancelled
     lessons_total: Mapped[int] = mapped_column(Integer, nullable=False)
     lessons_used: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    extra_lessons_purchased: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     extra_lesson_price: Mapped[int] = mapped_column(Integer, default=450, nullable=False)
     plan: Mapped[str] = mapped_column(String(20), default="full", nullable=False)  # full / half_half
     signed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -77,8 +78,26 @@ class Enquiry(Base):
     source: Mapped[str] = mapped_column(String(30), default="call", nullable=False)  # call/walk_in/whatsapp/web
     status: Mapped[str] = mapped_column(String(30), default="new", nullable=False)  # new/contacted/trial_booked/converted/lost
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    assigned_to_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    next_followup_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    trial_lesson_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    trial_outcome: Mapped[str | None] = mapped_column(String(30), nullable=True)  # pending/completed/no_show/liked/not_interested
+    lost_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     learner_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+class EnquiryFollowup(Base):
+    __tablename__ = "enquiry_followups"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), index=True, nullable=False)
+    staff_name: Mapped[str] = mapped_column(String(120), default="Staff", nullable=False)
+    channel: Mapped[str] = mapped_column(String(30), default="call", nullable=False)  # call/whatsapp/walk_in
+    outcome: Mapped[str] = mapped_column(String(40), default="contacted", nullable=False)  # contacted/no_answer/callback/trial_booked/lost
+    notes: Mapped[str] = mapped_column(Text, nullable=False)
+    next_followup_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 class LearnerDocument(Base):
     __tablename__ = "learner_documents"

@@ -27,7 +27,7 @@ export default function LearnersPage() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name, phone, or code (e.g. FG-0001 or 98)..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-sm"
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#CFCABF] text-sm"
           />
         </div>
       </Card>

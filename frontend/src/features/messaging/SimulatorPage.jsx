@@ -62,7 +62,7 @@ export default function SimulatorPage() {
           <select
             value={selectedPhone}
             onChange={(e) => setSelectedPhone(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
           >
             {phones.map((p) => (
               <option key={p.phone} value={p.phone}>
@@ -78,13 +78,13 @@ export default function SimulatorPage() {
               value={missedName}
               onChange={(e) => setMissedName(e.target.value)}
               placeholder="Caller name"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="w-full rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
             />
             <input
               value={missedPhone}
               onChange={(e) => setMissedPhone(e.target.value)}
               placeholder="Caller phone"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              className="w-full rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
             />
             <Button onClick={handleMissedCall} className="w-full gap-2">
               <PhoneIncoming className="w-4 h-4" /> Trigger Missed Call Enquiry
@@ -127,12 +127,12 @@ export default function SimulatorPage() {
               ))}
             </div>
 
-            <form onSubmit={handleSend} className="bg-slate-100 p-2 flex gap-2 border-t">
+            <form onSubmit={handleSend} className="bg-[#F5F3EE] p-2 flex gap-2 border-t">
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Type YES, CANCEL, or a message..."
-                className="flex-1 rounded-full border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                className="flex-1 rounded-full border border-[#CFCABF] px-3 py-1.5 text-xs bg-white"
               />
               <button
                 type="submit"

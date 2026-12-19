@@ -20,7 +20,7 @@ const alertBadge = (level, days) => {
       ? "bg-red-100 text-red-700"
       : level === "amber"
       ? "bg-amber-100 text-amber-800"
-      : "bg-slate-100 text-slate-600";
+      : "bg-[#F5F3EE] text-slate-600";
   return (
     <span className={`rounded px-2 py-0.5 text-[11px] font-semibold ${cls}`}>
       {days < 0 ? `Expired ${Math.abs(days)}d ago` : `LL expires in ${days}d`}
@@ -136,7 +136,7 @@ export default function LicenceBoard() {
         </div>
         <button
           onClick={() => api.post("/licensing/run-checks").then(loadBoard)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+          className="rounded-lg border border-[#CFCABF] bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
         >
           Run Daily Checks
         </button>
@@ -146,7 +146,7 @@ export default function LicenceBoard() {
         {Object.entries(STAGE_LABELS).map(([stage, label]) => {
           const cards = board.columns[stage] || [];
           return (
-            <div key={stage} className="min-w-[250px] flex-1 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div key={stage} className="min-w-[250px] flex-1 rounded-xl border border-[#D9D5CC] bg-slate-50 p-3">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wide text-slate-700">{label}</span>
                 <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">
@@ -158,7 +158,7 @@ export default function LicenceBoard() {
                   <button
                     key={c.id}
                     onClick={() => openCase(c)}
-                    className="w-full rounded-lg border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-slate-400"
+                    className="w-full rounded-lg border border-[#D9D5CC] bg-white p-3 text-left shadow-sm hover:border-slate-400"
                   >
                     <p className="font-semibold text-slate-900">{c.learner_name || `Learner #${c.learner_id}`}</p>
                     {c.ll_number && <p className="text-xs text-slate-500">LL: {c.ll_number}</p>}
@@ -192,7 +192,7 @@ export default function LicenceBoard() {
             {msg && <div className="rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-700">{msg}</div>}
             {err && <div className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{err}</div>}
 
-            <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+            <div className="space-y-2 rounded-xl border border-[#D9D5CC] p-3">
               <h3 className="text-sm font-semibold text-slate-800">Learner&apos;s Licence Details</h3>
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -200,13 +200,13 @@ export default function LicenceBoard() {
                   placeholder="LL Number"
                   value={llNumber}
                   onChange={(e) => setLlNumber(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
                 />
                 <input
                   type="date"
                   value={llIssueDate}
                   onChange={(e) => setLlIssueDate(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
                 />
               </div>
               <button
@@ -217,21 +217,21 @@ export default function LicenceBoard() {
               </button>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+            <div className="space-y-2 rounded-xl border border-[#D9D5CC] p-3">
               <h3 className="text-sm font-semibold text-slate-800">Book Driving Test</h3>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="date"
                   value={testDate}
                   onChange={(e) => setTestDate(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
                 />
                 <input
                   type="text"
                   value={testSlot}
                   onChange={(e) => setTestSlot(e.target.value)}
                   placeholder="09:00"
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
                 />
               </div>
               <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -245,7 +245,7 @@ export default function LicenceBoard() {
               <div className="flex gap-2">
                 <button
                   onClick={handleBookTest}
-                  className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#1F2328] px-3 py-1.5 text-xs font-semibold text-white"
                 >
                   Book Test &amp; Reserve Car
                 </button>
@@ -264,13 +264,13 @@ export default function LicenceBoard() {
               </div>
             </div>
 
-            <div className="space-y-2 rounded-xl border border-slate-200 p-3">
+            <div className="space-y-2 rounded-xl border border-[#D9D5CC] p-3">
               <h3 className="text-sm font-semibold text-slate-800">Record RTO Government Fee</h3>
               <div className="flex gap-2">
                 <select
                   value={feeKind}
                   onChange={(e) => setFeeKind(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-2 py-1.5 text-sm"
                 >
                   <option value="ll_fee">LL Fee</option>
                   <option value="test_fee">Test Fee</option>
@@ -280,7 +280,7 @@ export default function LicenceBoard() {
                   type="number"
                   value={feeAmount}
                   onChange={(e) => setFeeAmount(e.target.value)}
-                  className="w-24 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+                  className="w-24 rounded-lg border border-[#CFCABF] px-2 py-1.5 text-sm"
                 />
                 <button
                   onClick={handleFee}

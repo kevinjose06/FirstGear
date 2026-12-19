@@ -15,12 +15,12 @@ export default function MyLicence() {
     <div className="mx-auto max-w-2xl p-4 space-y-4">
       <h1 className="text-xl font-bold text-slate-900">My Licence Status</h1>
       {cases.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-6 text-sm text-slate-500">
           No active licence case yet.
         </div>
       ) : (
         cases.map((c) => (
-          <div key={c.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-2">
+          <div key={c.id} className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold uppercase text-slate-800">{c.stage.replaceAll("_", " ")}</span>
               {c.days_left !== null && (
@@ -43,7 +43,7 @@ export default function MyLicence() {
               <div>Test Eligible: {c.earliest_test_date || "—"}</div>
               <div>LL Expiry: {c.ll_expiry_date || "—"}</div>
               {c.rto_test_date && (
-                <div className="col-span-2 font-medium text-blue-700">
+                <div className="col-span-2 font-medium text-[#8A6A2E]">
                   RTO Test: {c.rto_test_date} at {c.rto_test_slot}
                 </div>
               )}

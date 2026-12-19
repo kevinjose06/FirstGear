@@ -1,10 +1,43 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Bell, LogOut, Car } from "lucide-react";
 import { AuthProvider, useAuth } from "../shared/auth";
 import { api } from "../shared/api";
+import { ToastContainer } from "../shared/toast";
 import { routes, nav } from "./registry";
 import LoginPage from "../features/auth/LoginPage";
+
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    // Keep browser console free of technical stack traces
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm text-center space-y-3 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-900">Something went wrong</h2>
+            <p className="text-sm text-slate-500">We ran into an unexpected issue displaying this page.</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+            >
+              Refresh Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function AlertsBell() {
   const { user } = useAuth();
@@ -59,48 +92,58 @@ function Shell() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {isSidebar && (
-        <aside className="hidden md:flex md:w-60 flex-col bg-slate-900 text-white p-4">
-          <div className="flex items-center gap-2 font-bold text-lg mb-6">
-            <Car className="w-6 h-6 text-indigo-400" />
+        <aside className="hidden md:flex md:w-60 flex-col bg-[#1F2328] text-[#D9D5CC] p-4 border-r border-[#2B3037]">
+          <div className="flex items-center gap-2.5 font-semibold text-base text-white mb-6 pb-4 border-b border-[#2B3037]">
+            <Car className="w-5 h-5 text-[#C9A96A]" />
             <span>FirstGear Ops</span>
           </div>
           <nav className="flex-1 space-y-1">
-            {visibleNav.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`block px-3 py-2 rounded-lg text-sm ${
-                  loc.pathname.startsWith(item.path) ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {visibleNav.map((item) => {
+              const active = loc.pathname.startsWith(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`block px-3 py-2 rounded text-sm transition-colors ${
+                    active
+                      ? "bg-[#2B3037] text-white border-l-2 border-[#8A6A2E] font-medium"
+                      : "text-[#D9D5CC] hover:bg-[#272C32] hover:text-white"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
-          <button onClick={logout} className="flex items-center gap-2 text-xs text-slate-400 hover:text-white pt-4 border-t border-slate-800">
+          <button
+            onClick={logout}
+            className="flex items-center gap-2 text-xs text-[#8B857A] hover:text-white pt-4 border-t border-[#2B3037]"
+          >
             <LogOut className="w-4 h-4" /> Sign out ({user.name})
           </button>
         </aside>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-          <div className="font-semibold text-slate-800 flex items-center gap-2">
-            <span className="md:hidden font-bold text-indigo-600">FirstGear</span>
-            <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 uppercase">{user.role}</span>
+      <div className="flex-1 flex flex-col min-w-0 bg-[#F5F3EE]">
+        <header className="h-14 bg-white border-b border-[#D9D5CC] px-4 sm:px-6 flex items-center justify-between">
+          <div className="font-semibold text-[#1A1D21] flex items-center gap-2.5">
+            <span className="md:hidden font-bold text-[#1F2328]">FirstGear Ops</span>
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-sm bg-[#F0EEE8] border border-[#D9D5CC] text-[#4B5058] uppercase tracking-wider">
+              {user.role}
+            </span>
           </div>
           <div className="flex items-center gap-3">
             <AlertsBell />
             <button
               onClick={logout}
-              className={`text-xs text-slate-500 hover:text-slate-800 ${isSidebar ? "md:hidden" : ""}`}
+              className={`text-xs font-medium text-[#4B5058] hover:text-[#1F2328] ${isSidebar ? "md:hidden" : ""}`}
             >
               Logout
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6 max-w-[1400px] w-full mx-auto">
           <Routes>
             {routes
               .filter((r) => !r.roles || r.roles.includes(user.role))
@@ -131,10 +174,13 @@ function Shell() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Shell />
-      </BrowserRouter>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <ToastContainer />
+          <Shell />
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

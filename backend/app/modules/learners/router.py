@@ -8,10 +8,13 @@ from app.modules.learners.schemas import (
     CourseOut,
     DocumentOut,
     EnquiryCreate,
+    EnquiryFollowupCreate,
+    EnquiryFollowupOut,
     EnquiryOut,
     EnquiryUpdate,
     EnrollmentCreate,
     EnrollmentOut,
+    ExtraClassesRequest,
     LearnerCreate,
     LearnerOut,
     LearnerUpdate,
@@ -35,6 +38,14 @@ def update_enquiry(enquiry_id: int, payload: EnquiryUpdate, db: Session = Depend
 @router.post("/enquiries/{enquiry_id}/convert", response_model=LearnerOut)
 def convert_enquiry(enquiry_id: int, db: Session = Depends(get_db), _=Depends(require_roles("staff", "owner"))):
     return service.convert_enquiry(db, enquiry_id)
+
+@router.get("/enquiries/{enquiry_id}/followups", response_model=list[EnquiryFollowupOut])
+def list_followups(enquiry_id: int, db: Session = Depends(get_db), _=Depends(require_roles("staff", "owner"))):
+    return service.list_followups(db, enquiry_id)
+
+@router.post("/enquiries/{enquiry_id}/followups", response_model=EnquiryFollowupOut)
+def add_followup(enquiry_id: int, payload: EnquiryFollowupCreate, db: Session = Depends(get_db), user=Depends(require_roles("staff", "owner"))):
+    return service.add_followup(db, enquiry_id, payload, staff_name=user.name)
 
 @router.get("/learners/search", response_model=list[LearnerOut])
 def search_learners(q: str = "", db: Session = Depends(get_db), _=Depends(require_roles("staff", "owner", "instructor"))):
@@ -110,3 +121,11 @@ def get_enrollment_form(enrollment_id: int, db: Session = Depends(get_db)):
 @router.post("/enrollments/{enrollment_id}/sign", response_model=EnrollmentOut)
 def sign_enrollment(enrollment_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     return service.sign_enrollment(db, enrollment_id, file)
+
+@router.post("/enrollments/{enrollment_id}/extra-classes", response_model=EnrollmentOut)
+def add_extra_classes(enrollment_id: int, payload: ExtraClassesRequest, db: Session = Depends(get_db), user=Depends(require_roles("staff", "owner"))):
+    return service.add_extra_classes(db, enrollment_id, payload, actor=user)
+
+@router.get("/learners/{learner_id}/workflow")
+def get_learner_workflow(learner_id: int, db: Session = Depends(get_db), _=Depends(require_roles("staff", "owner", "learner", "parent"))):
+    return service.get_learner_workflow(db, learner_id)

@@ -50,7 +50,7 @@ export default function EnrollmentWizard() {
               <select
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
               >
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -64,7 +64,7 @@ export default function EnrollmentWizard() {
               <select
                 value={plan}
                 onChange={(e) => setPlan(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
               >
                 <option value="full">Full Payment</option>
                 <option value="half_half">50% Now / 50% Before Test</option>
