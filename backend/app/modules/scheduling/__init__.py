@@ -1,3 +1,2 @@
-from fastapi import APIRouter
-
-router = APIRouter()
+from . import models, handlers  # noqa: F401
+from .router import router  # noqa: F401
