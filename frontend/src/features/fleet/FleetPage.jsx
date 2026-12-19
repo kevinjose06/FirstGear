@@ -110,7 +110,7 @@ export default function FleetPage() {
   }
 
   async function markSick(inst) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("en-CA");
     await api.post(`/fleet/instructors/${inst.id}/leave`, {
       date_from: today,
       date_to: today,
@@ -121,13 +121,19 @@ export default function FleetPage() {
   }
 
   async function sendToGarage(veh) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("en-CA");
     await api.post(`/fleet/vehicles/${veh.id}/downtime`, {
       date_from: today,
       date_to: today,
       reason: "garage",
     });
     setToast(`${veh.label} sent to garage; lessons replanned.`);
+    loadAll();
+  }
+
+  async function markAvailable(veh) {
+    await api.patch(`/fleet/vehicles/${veh.id}`, { status: "available" });
+    setToast(`${veh.label} marked available.`);
     loadAll();
   }
 
@@ -361,12 +367,21 @@ export default function FleetPage() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-right">
-                      <button
-                        onClick={() => sendToGarage(v)}
-                        className="text-xs px-2.5 py-1 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50"
-                      >
-                        Send to garage
-                      </button>
+                      {v.status === "available" ? (
+                        <button
+                          onClick={() => sendToGarage(v)}
+                          className="text-xs px-2.5 py-1 rounded border border-[#B45309] text-[#B45309] hover:bg-[#EFECE5]"
+                        >
+                          Send to garage
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => markAvailable(v)}
+                          className="text-xs px-2.5 py-1 rounded border border-[#2F6B52] text-[#2F6B52] hover:bg-[#EFECE5]"
+                        >
+                          Mark available
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

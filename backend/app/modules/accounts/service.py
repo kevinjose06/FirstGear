@@ -1,16 +1,54 @@
 from fastapi import HTTPException, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.core.config import DEFAULT_OTP
 from app.core.security import create_access_token
 from app.modules.accounts.models import User
 from app.modules.accounts.schemas import UserCreate, UserUpdate
 
+def _find_or_provision_user(db: Session, phone: str) -> User | None:
+    user = db.query(User).filter(User.phone == phone, User.active == True).first()
+    if user:
+        return user
+
+    # Look up in learners table (by learner phone or parent phone)
+    learner = db.execute(
+        text("SELECT id, name, phone, parent_name, parent_phone FROM learners WHERE phone = :p OR parent_phone = :p LIMIT 1"),
+        {"p": phone},
+    ).mappings().first()
+    if learner:
+        if learner["phone"] == phone:
+            user = User(name=learner["name"], phone=phone, role="learner", learner_id=learner["id"])
+        else:
+            user = User(name=learner["parent_name"] or f"Parent of {learner['name']}", phone=phone, role="parent", learner_id=learner["id"])
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return user
+
+    # Look up in instructors table
+    try:
+        inst = db.execute(
+            text("SELECT id, name, phone FROM instructors WHERE phone = :p AND active = 1 LIMIT 1"),
+            {"p": phone},
+        ).mappings().first()
+        if inst:
+            user = User(name=inst["name"], phone=phone, role="instructor", instructor_id=inst["id"])
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+            return user
+    except Exception:
+        pass
+
+    return None
+
 def login_with_otp(db: Session, phone: str, otp: str) -> tuple[str, User]:
     if otp != DEFAULT_OTP:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid OTP")
-    user = db.query(User).filter(User.phone == phone.strip(), User.active == True).first()
+    user = _find_or_provision_user(db, phone.strip())
     if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No account found for this phone number")
     token = create_access_token({"user_id": user.id, "role": user.role})
     return token, user
 

@@ -5,5 +5,5 @@ export const routes = [
 ];
 
 export const nav = [
-  { label: "Admin & Audit", path: "/admin", roles: ["owner", "staff"] },
+  { label: "Staff Management", path: "/admin", roles: ["owner", "staff"] },
 ];

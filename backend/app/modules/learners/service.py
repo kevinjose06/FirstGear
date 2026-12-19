@@ -153,7 +153,22 @@ def update_learner(db: Session, learner_id: int, data: LearnerUpdate) -> Learner
     learner = get_learner(db, learner_id)
     if not learner:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
-    for k, v in data.model_dump(exclude_unset=True).items():
+    updates = data.model_dump(exclude_unset=True)
+    target_status = updates.get("status", learner.status)
+    target_has_ll = updates.get("has_ll", learner.has_ll)
+    if target_status in ("enrolled", "active", "completed") and not target_has_ll:
+        has_ll_doc = (
+            db.query(LearnerDocument)
+            .filter(LearnerDocument.learner_id == learner.id, LearnerDocument.kind == "ll_copy")
+            .first()
+            is not None
+        )
+        if not has_ll_doc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot set status to enrolled/active/completed without a Learner's Licence (LL).",
+            )
+    for k, v in updates.items():
         setattr(learner, k, v)
     db.commit()
     db.refresh(learner)
@@ -165,6 +180,15 @@ def upload_document(db: Session, learner_id: int, kind: str, file: UploadFile) -
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
     path = save_upload(file, f"learners/{learner_id}")
     doc = LearnerDocument(learner_id=learner_id, kind=kind, file_path=path)
+    if kind == "ll_copy":
+        learner.has_ll = True
+        try:
+            db.execute(
+                text("UPDATE licence_cases SET stage = 'documents_collected' WHERE learner_id = :lid AND stage = 'documents_pending'"),
+                {"lid": learner_id},
+            )
+        except Exception:
+            pass
     db.add(doc)
     db.add(TimelineEvent(
         learner_id=learner_id,
@@ -197,6 +221,18 @@ def create_enrollment(db: Session, data: EnrollmentCreate) -> Enrollment:
     course = db.query(Course).filter(Course.id == data.course_id).first()
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    has_ll_doc = (
+        db.query(LearnerDocument)
+        .filter(LearnerDocument.learner_id == learner.id, LearnerDocument.kind == "ll_copy")
+        .first()
+        is not None
+    )
+    if not learner.has_ll and not has_ll_doc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A Learner's Licence (LL) is required before enrolling. Please upload the LL document first.",
+        )
 
     enr = Enrollment(
         learner_id=learner.id,

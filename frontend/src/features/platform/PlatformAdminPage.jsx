@@ -8,7 +8,7 @@ import { Button } from "../../shared/ui/Button";
 
 export default function PlatformAdminPage() {
   const nav = useNavigate();
-  const [tab, setTab] = useState("audit");
+  const [tab, setTab] = useState("staff");
   const [audit, setAudit] = useState([]);
   const [fields, setFields] = useState([]);
   const [waitlist, setWaitlist] = useState([]);
@@ -90,10 +90,9 @@ export default function PlatformAdminPage() {
   }
 
   const tabs = [
-    { id: "audit", label: "Audit Trail", icon: ShieldCheck },
+    { id: "staff", label: "Staff & Users", icon: Users },
     { id: "fields", label: "Custom Attributes", icon: Sliders },
     { id: "waitlist", label: "Priority Waitlist", icon: ListOrdered },
-    { id: "staff", label: "Staff & Users", icon: Users },
     { id: "errors", label: "Errors & Settings", icon: AlertOctagon },
   ];
 

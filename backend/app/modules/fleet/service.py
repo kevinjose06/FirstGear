@@ -90,7 +90,18 @@ def list_vehicles(db: Session, kind: Optional[str] = None, active_only: bool = F
         q = q.filter(Vehicle.kind == kind)
     if active_only:
         q = q.filter(Vehicle.active.is_(True))
-    return q.order_by(Vehicle.id.asc()).all()
+    vehicles = q.order_by(Vehicle.id.asc()).all()
+    today = date.today()
+    downtime_ids = {
+        r.vehicle_id
+        for r in db.query(VehicleDowntime)
+        .filter(VehicleDowntime.date_from <= today, VehicleDowntime.date_to >= today)
+        .all()
+    }
+    for v in vehicles:
+        if v.id in downtime_ids and v.status == "available":
+            v.status = "garage"
+    return vehicles
 
 
 def create_vehicle(db: Session, data: VehicleCreate) -> Vehicle:
@@ -105,8 +116,11 @@ def update_vehicle(db: Session, vehicle_id: int, data: VehicleUpdate) -> Optiona
     veh = db.query(Vehicle).filter(Vehicle.id == vehicle_id).first()
     if not veh:
         return None
-    for k, v in data.model_dump(exclude_unset=True).items():
+    updates = data.model_dump(exclude_unset=True)
+    for k, v in updates.items():
         setattr(veh, k, v)
+    if updates.get("status") == "available":
+        db.query(VehicleDowntime).filter(VehicleDowntime.vehicle_id == vehicle_id).delete()
     db.commit()
     db.refresh(veh)
     return veh

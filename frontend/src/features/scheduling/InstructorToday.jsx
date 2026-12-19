@@ -34,7 +34,7 @@ export default function InstructorToday() {
     try {
       await api.post(`/scheduling/lessons/${lesson.id}/complete`);
       // Navigate to Dev 3's notes screen if present, else reload
-      navigate(`/progress/notes/${lesson.id}`);
+      navigate(`/instructor/lesson/${lesson.id}/note`);
     } catch {
       load();
     } finally {

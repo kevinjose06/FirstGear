@@ -50,6 +50,7 @@ export default function BookLesson({ learnerIdProp, enrollmentIdProp }) {
   const [selectedDate, setSelectedDate] = useState(days[1]?.iso || days[0].iso);
   const [kind, setKind] = useState(paramKind || "car");
   const [pickup, setPickup] = useState(false);
+  const [pickupAddress, setPickupAddress] = useState("");
   const [femaleOnly, setFemaleOnly] = useState(false);
   const [slots, setSlots] = useState([]);
   const [balance, setBalance] = useState(null);
@@ -118,6 +119,7 @@ export default function BookLesson({ learnerIdProp, enrollmentIdProp }) {
         kind: kind === "trial" ? "trial" : kind === "refresher" ? "refresher" : "regular",
         start_at: confirmOpt.start,
         pickup,
+        pickup_address: pickup && pickupAddress.trim() ? pickupAddress.trim() : null,
       });
       setSuccessMsg(
         `Lesson booked for ${formatTime(res.data.start_at)} with ${confirmOpt.instructor.name} (${confirmOpt.instructor.vehicle_label})`
@@ -231,9 +233,9 @@ export default function BookLesson({ learnerIdProp, enrollmentIdProp }) {
           onChange={(e) => setKind(e.target.value)}
           className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm bg-white"
         >
-          <option value="car">Car (45 min)</option>
-          <option value="scooter">Scooter (30 min)</option>
-          <option value="refresher">Refresher (60 min)</option>
+          <option value="car">Car (60 min / 1 hr)</option>
+          <option value="scooter">Scooter (60 min / 1 hr)</option>
+          <option value="refresher">Refresher (60 min / 1 hr)</option>
           <option value="trial">Trial (30 min)</option>
         </select>
 
@@ -255,8 +257,17 @@ export default function BookLesson({ learnerIdProp, enrollmentIdProp }) {
             className="rounded text-[#8A6A2E]"
           />
           <MapPin className="w-3.5 h-3.5 text-slate-400" />
-          Home pick-up (+15m buffer)
+          Distant pick-up (+15m instructor gap)
         </label>
+
+        {pickup && (
+          <input
+            value={pickupAddress}
+            onChange={(e) => setPickupAddress(e.target.value)}
+            placeholder="Notify instructor: pick-up landmark / address..."
+            className="w-full rounded border border-[#CFCABF] px-3 py-1.5 text-xs bg-white"
+          />
+        )}
 
         <div className="ml-auto flex items-center gap-1.5">
           <select

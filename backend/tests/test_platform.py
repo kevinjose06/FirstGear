@@ -40,6 +40,12 @@ def test_platform_saas_workflow():
         assert fu.status_code == 200
 
         lrn = client.post(f"/api/learners/enquiries/{enq_id}/convert", headers=headers).json()
+        client.post(
+            f"/api/learners/learners/{lrn['id']}/documents",
+            data={"kind": "ll_copy"},
+            files={"file": ("ll.pdf", b"%PDF-1.4\n", "application/pdf")},
+            headers=headers,
+        )
         courses = client.get("/api/learners/courses").json()
         enr = client.post("/api/learners/enrollments", json={"learner_id": lrn["id"], "course_id": courses[1]["id"], "plan": "full"}, headers=headers).json()
         before_total = enr["lessons_total"]

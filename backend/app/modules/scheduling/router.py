@@ -173,10 +173,14 @@ def instructor_today(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
+    target_date = date_ or date.today()
     inst_id = instructor_id or _user_attr(user, "instructor_id")
     if not inst_id:
-        raise HTTPException(status_code=400, detail="instructor_id required")
-    return service.list_lessons(db, instructor_id=inst_id, target_date=date_ or date.today())
+        role = _user_attr(user, "role")
+        if role in ("staff", "owner"):
+            return service.list_lessons(db, target_date=target_date)
+        return []
+    return service.list_lessons(db, instructor_id=inst_id, target_date=target_date)
 
 
 @router.get("/balance/{enrollment_id}", response_model=BalanceOut)

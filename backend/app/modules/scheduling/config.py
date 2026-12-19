@@ -5,8 +5,8 @@ OPERATING_START_HOUR = 6   # 06:00
 OPERATING_END_HOUR = 20    # 20:00
 
 DURATION_MIN = {
-    "scooter": 30,
-    "car": 45,
+    "scooter": 60,
+    "car": 60,
     "refresher": 60,
     "trial": 30,
     "rto_test": 90,

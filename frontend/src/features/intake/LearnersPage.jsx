@@ -63,7 +63,13 @@ export default function LearnersPage() {
                     <Button variant="secondary" onClick={() => nav(`/learners/${l.id}`)}>
                       Profile
                     </Button>
-                    <Button onClick={() => nav(`/enroll/${l.id}`)}>Enroll</Button>
+                    {["enrolled", "active", "completed"].includes(l.status) ? (
+                      <Button disabled title="Already enrolled">
+                        Enrolled
+                      </Button>
+                    ) : (
+                      <Button onClick={() => nav(`/enroll/${l.id}`)}>Enroll</Button>
+                    )}
                   </td>
                 </tr>
               ))}

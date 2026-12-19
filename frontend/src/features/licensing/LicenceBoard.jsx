@@ -30,6 +30,7 @@ const alertBadge = (level, days) => {
 
 export default function LicenceBoard() {
   const [board, setBoard] = useState(null);
+  const [stageFilter, setStageFilter] = useState("documents_pending");
   const [selected, setSelected] = useState(null);
   const [llNumber, setLlNumber] = useState("");
   const [llIssueDate, setLlIssueDate] = useState("");
@@ -142,36 +143,62 @@ export default function LicenceBoard() {
         </button>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-4">
-        {Object.entries(STAGE_LABELS).map(([stage, label]) => {
-          const cards = board.columns[stage] || [];
-          return (
-            <div key={stage} className="min-w-[250px] flex-1 rounded-xl border border-[#D9D5CC] bg-slate-50 p-3">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-700">{label}</span>
-                <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">
-                  {cards.length}
-                </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded border border-[#D9D5CC] p-3">
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-semibold uppercase tracking-wide text-[#4B5058]">Stage:</label>
+          <select
+            value={stageFilter}
+            onChange={(e) => setStageFilter(e.target.value)}
+            className="rounded border border-[#CFCABF] bg-white px-3 py-1.5 text-sm font-medium text-[#1A1D21] focus:border-[#8A6A2E] focus:outline-none"
+          >
+            <option value="all">
+              All Stages ({Object.values(board.columns).reduce((sum, arr) => sum + (arr?.length || 0), 0)})
+            </option>
+            {Object.entries(STAGE_LABELS).map(([stage, label]) => (
+              <option key={stage} value={stage}>
+                {label} ({(board.columns[stage] || []).length})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {Object.entries(STAGE_LABELS)
+          .filter(([stage]) => stageFilter === "all" || stageFilter === stage)
+          .map(([stage, label]) => {
+            const cards = board.columns[stage] || [];
+            return (
+              <div key={stage} className="rounded border border-[#D9D5CC] bg-white p-4">
+                <div className="mb-3 flex items-center justify-between border-b border-[#E7E3DA] pb-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#4B5058]">{label}</span>
+                  <span className="rounded-sm bg-[#F0EEE8] border border-[#D9D5CC] px-2 py-0.5 text-xs font-semibold text-[#1A1D21] tabular-nums">
+                    {cards.length}
+                  </span>
+                </div>
+                {cards.length === 0 ? (
+                  <div className="text-xs text-[#8B857A] py-2">No learners in this stage.</div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {cards.map((c) => (
+                      <button
+                        key={c.id}
+                        onClick={() => openCase(c)}
+                        className="w-full rounded border border-[#D9D5CC] bg-[#F5F3EE] p-3 text-left hover:bg-[#EFECE5] hover:border-[#8A6A2E] transition-colors"
+                      >
+                        <p className="font-semibold text-[#1A1D21]">{c.learner_name || `Learner #${c.learner_id}`}</p>
+                        {c.ll_number && <p className="text-xs font-mono text-[#6B7078] mt-0.5">LL: {c.ll_number}</p>}
+                        {c.earliest_test_date && (
+                          <p className="mt-1 text-xs text-[#4B5058]">Eligible: {c.earliest_test_date}</p>
+                        )}
+                        <div className="mt-1.5">{alertBadge(c.alert_level, c.days_left)}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="space-y-2">
-                {cards.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => openCase(c)}
-                    className="w-full rounded-lg border border-[#D9D5CC] bg-white p-3 text-left shadow-sm hover:border-slate-400"
-                  >
-                    <p className="font-semibold text-slate-900">{c.learner_name || `Learner #${c.learner_id}`}</p>
-                    {c.ll_number && <p className="text-xs text-slate-500">LL: {c.ll_number}</p>}
-                    {c.earliest_test_date && (
-                      <p className="mt-1 text-xs text-slate-600">Eligible: {c.earliest_test_date}</p>
-                    )}
-                    <div className="mt-1.5">{alertBadge(c.alert_level, c.days_left)}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
       </div>
 
       {selected && (

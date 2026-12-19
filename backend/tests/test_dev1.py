@@ -74,7 +74,7 @@ def test_dev1_golden_path():
         assert srch.status_code == 200
         assert any(x["id"] == learner_id for x in srch.json())
 
-        # 5. Upload document
+        # 5. Upload document (including Learner's Licence required for enrollment)
         up = client.post(
             f"/api/learners/learners/{learner_id}/documents",
             data={"kind": "id_proof"},
@@ -82,6 +82,13 @@ def test_dev1_golden_path():
             headers=headers,
         )
         assert up.status_code == 200
+        up_ll = client.post(
+            f"/api/learners/learners/{learner_id}/documents",
+            data={"kind": "ll_copy"},
+            files={"file": ("ll.pdf", b"%PDF-1.4\n", "application/pdf")},
+            headers=headers,
+        )
+        assert up_ll.status_code == 200
 
         # 6. Create enrollment -> triggers welcome notification + timeline
         courses = client.get("/api/learners/courses").json()

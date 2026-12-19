@@ -118,6 +118,8 @@ def open_case_for_enrollment(
         auto = logic.compute_auto_stage(stage, ll_issue_date, date.today())
         if auto:
             stage = auto
+    elif has_ll:
+        stage = "documents_collected"
 
     case = LicenceCase(
         learner_id=learner_id,

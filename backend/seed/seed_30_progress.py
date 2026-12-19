@@ -200,6 +200,11 @@ def seed(db: Session) -> None:
                 expiry = None
                 earliest = None
                 stage = "ll_test_scheduled"
+            elif _has_ll and ll_num:
+                ll_issue = today - timedelta(days=12)
+                expiry = lic_logic.ll_expiry(ll_issue)
+                earliest = lic_logic.earliest_test_date(ll_issue)
+                stage = "ll_issued"
             else:
                 ll_issue = None
                 expiry = None
@@ -210,7 +215,7 @@ def seed(db: Session) -> None:
                 learner_id=lid,
                 enrollment_id=eid,
                 stage=stage,
-                ll_number=ll_num or (f"MH12-2026-00{100 + idx}" if ll_issue else None),
+                ll_number=(ll_num or f"MH12-2026-00{100 + idx}") if stage not in ("documents_pending", "ll_test_scheduled") else None,
                 ll_test_date=(today + timedelta(days=4)) if stage == "ll_test_scheduled" else None,
                 ll_issue_date=ll_issue,
                 ll_expiry_date=expiry,
