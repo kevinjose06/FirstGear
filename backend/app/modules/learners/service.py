@@ -1,0 +1,245 @@
+from datetime import datetime, timezone
+from fastapi import HTTPException, UploadFile, status
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+from app.core.events import publish
+from app.core.storage import save_upload
+from app.modules.learners.logic import compute_doc_checklist, format_learner_code
+from app.modules.learners.models import (
+    Course,
+    Enquiry,
+    Enrollment,
+    Learner,
+    LearnerDocument,
+    TimelineEvent,
+)
+from app.modules.learners.schemas import (
+    EnquiryCreate,
+    EnquiryUpdate,
+    EnrollmentCreate,
+    LearnerCreate,
+    LearnerUpdate,
+)
+
+def _next_learner_code(db: Session) -> str:
+    last = db.query(Learner).order_by(Learner.id.desc()).first()
+    return format_learner_code((last.id if last else 0) + 1)
+
+def get_learner(db: Session, learner_id: int) -> Learner | None:
+    return db.query(Learner).filter(Learner.id == learner_id).first()
+
+def get_enrollment(db: Session, enrollment_id: int) -> Enrollment | None:
+    return db.query(Enrollment).filter(Enrollment.id == enrollment_id).first()
+
+def list_courses(db: Session) -> list[Course]:
+    return db.query(Course).order_by(Course.id).all()
+
+def create_enquiry(db: Session, data: EnquiryCreate) -> Enquiry:
+    enq = Enquiry(**data.model_dump())
+    db.add(enq)
+    db.commit()
+    db.refresh(enq)
+    publish("enquiry.created", enquiry_id=enq.id)
+    return enq
+
+def list_enquiries(db: Session, status_filter: str | None = None) -> list[Enquiry]:
+    q = db.query(Enquiry)
+    if status_filter:
+        q = q.filter(Enquiry.status == status_filter)
+    return q.order_by(Enquiry.created_at.desc(), Enquiry.id.desc()).all()
+
+def update_enquiry(db: Session, enquiry_id: int, data: EnquiryUpdate) -> Enquiry:
+    enq = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
+    if not enq:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry not found")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(enq, k, v)
+    db.commit()
+    db.refresh(enq)
+    return enq
+
+def convert_enquiry(db: Session, enquiry_id: int) -> Learner:
+    enq = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
+    if not enq:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry not found")
+    if enq.learner_id:
+        existing = get_learner(db, enq.learner_id)
+        if existing:
+            return existing
+
+    learner = Learner(
+        code=_next_learner_code(db),
+        name=enq.name,
+        phone=enq.phone,
+        vehicle_interest=enq.vehicle_interest,
+        has_ll=enq.has_ll,
+        source=enq.source,
+        status="trial",
+        pickup_address=enq.area,
+    )
+    db.add(learner)
+    db.flush()
+    enq.learner_id = learner.id
+    enq.status = "converted"
+    db.add(TimelineEvent(
+        learner_id=learner.id,
+        kind="enquiry.converted",
+        title="Converted from enquiry",
+        detail=f"Source: {enq.source}, interest: {enq.vehicle_interest}",
+        ref_type="enquiry",
+        ref_id=enq.id,
+    ))
+    db.commit()
+    db.refresh(learner)
+    return learner
+
+def search_learners(db: Session, q: str = "") -> list[Learner]:
+    query = db.query(Learner)
+    if q.strip():
+        pat = f"%{q.strip()}%"
+        query = query.filter(
+            or_(
+                Learner.name.ilike(pat),
+                Learner.phone.ilike(pat),
+                Learner.code.ilike(pat),
+            )
+        )
+    return query.order_by(Learner.id.desc()).limit(50).all()
+
+def create_learner(db: Session, data: LearnerCreate) -> Learner:
+    learner = Learner(code=_next_learner_code(db), **data.model_dump())
+    db.add(learner)
+    db.commit()
+    db.refresh(learner)
+    return learner
+
+def update_learner(db: Session, learner_id: int, data: LearnerUpdate) -> Learner:
+    learner = get_learner(db, learner_id)
+    if not learner:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(learner, k, v)
+    db.commit()
+    db.refresh(learner)
+    return learner
+
+def upload_document(db: Session, learner_id: int, kind: str, file: UploadFile) -> LearnerDocument:
+    learner = get_learner(db, learner_id)
+    if not learner:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
+    path = save_upload(file, f"learners/{learner_id}")
+    doc = LearnerDocument(learner_id=learner_id, kind=kind, file_path=path)
+    db.add(doc)
+    db.add(TimelineEvent(
+        learner_id=learner_id,
+        kind="document.uploaded",
+        title=f"Document uploaded: {kind}",
+        ref_type="learner_document",
+    ))
+    db.commit()
+    db.refresh(doc)
+    return doc
+
+def list_documents(db: Session, learner_id: int) -> dict:
+    docs = db.query(LearnerDocument).filter(LearnerDocument.learner_id == learner_id).order_by(LearnerDocument.uploaded_at.desc()).all()
+    checklist = compute_doc_checklist({d.kind for d in docs})
+    return {"documents": docs, "checklist": checklist}
+
+def verify_document(db: Session, doc_id: int, verified: bool = True) -> LearnerDocument:
+    doc = db.query(LearnerDocument).filter(LearnerDocument.id == doc_id).first()
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    doc.verified = verified
+    db.commit()
+    db.refresh(doc)
+    return doc
+
+def create_enrollment(db: Session, data: EnrollmentCreate) -> Enrollment:
+    learner = get_learner(db, data.learner_id)
+    if not learner:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
+    course = db.query(Course).filter(Course.id == data.course_id).first()
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    enr = Enrollment(
+        learner_id=learner.id,
+        course_id=course.id,
+        status="pending_sign",
+        lessons_total=course.lessons_total,
+        lessons_used=0,
+        plan=data.plan,
+    )
+    learner.status = "enrolled"
+    db.add(enr)
+    db.commit()
+    db.refresh(enr)
+    publish("enrollment.created", enrollment_id=enr.id, learner_id=learner.id, course_id=course.id)
+    return enr
+
+def get_enrollment_form(db: Session, enrollment_id: int) -> dict:
+    enr = get_enrollment(db, enrollment_id)
+    if not enr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found")
+    learner = get_learner(db, enr.learner_id)
+    course = db.query(Course).filter(Course.id == enr.course_id).first()
+    return {
+        "enrollment_id": enr.id,
+        "status": enr.status,
+        "plan": enr.plan,
+        "lessons_total": enr.lessons_total,
+        "extra_lesson_price": enr.extra_lesson_price,
+        "signed_at": enr.signed_at,
+        "signature_path": enr.signature_path,
+        "learner": {
+            "id": learner.id,
+            "code": learner.code,
+            "name": learner.name,
+            "phone": learner.phone,
+            "address": learner.address,
+        },
+        "course": {
+            "id": course.id,
+            "code": course.code,
+            "name": course.name,
+            "price": course.price,
+            "includes_pickup": course.includes_pickup,
+            "includes_licence_service": course.includes_licence_service,
+        },
+        "terms": [
+            "Free lesson reschedule/cancel up to 3 hours before start time.",
+            "Late cancellations (<3 hours) count as 1 used lesson.",
+            "Extra lessons beyond course limit are billed at ₹450/lesson.",
+        ],
+    }
+
+def sign_enrollment(db: Session, enrollment_id: int, file: UploadFile) -> Enrollment:
+    enr = get_enrollment(db, enrollment_id)
+    if not enr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found")
+    path = save_upload(file, f"signatures/{enrollment_id}")
+    enr.signature_path = path
+    enr.signed_at = datetime.now(timezone.utc)
+    enr.status = "active"
+    learner = get_learner(db, enr.learner_id)
+    if learner:
+        learner.status = "active"
+    db.add(LearnerDocument(learner_id=enr.learner_id, kind="signed_form", file_path=path, verified=True))
+    db.add(TimelineEvent(
+        learner_id=enr.learner_id,
+        kind="enrollment.signed",
+        title="Enrollment form signed",
+        ref_type="enrollment",
+        ref_id=enr.id,
+    ))
+    db.commit()
+    db.refresh(enr)
+    return enr
+
+def list_timeline(db: Session, learner_id: int) -> list[TimelineEvent]:
+    return (
+        db.query(TimelineEvent)
+        .filter(TimelineEvent.learner_id == learner_id)
+        .order_by(TimelineEvent.at.desc(), TimelineEvent.id.desc())
+        .all()
+    )
