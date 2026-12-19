@@ -1,4 +1,5 @@
 import importlib
+import inspect
 import pkgutil
 import sys
 from pathlib import Path
@@ -19,7 +20,12 @@ def main():
             mod = importlib.import_module(f"seed.{name}")
             if hasattr(mod, "run"):
                 print(f"Running {name}...")
-                mod.run(db)
+                if len(inspect.signature(mod.run).parameters) == 0:
+                    db.commit()
+                    mod.run()
+                else:
+                    mod.run(db)
+                    db.commit()
         db.commit()
         print("Seed completed successfully.")
     finally:
