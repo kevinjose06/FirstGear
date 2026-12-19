@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-multipart
+python-jose[cryptography]
+httpx
+pytest
+apscheduler
+python-dateutil
+qrcode[pil]
+reportlab
+faker
