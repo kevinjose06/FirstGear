@@ -200,7 +200,7 @@ export default function LearnerProfilePage() {
               <div key={l.id} className="p-2.5 border rounded-lg flex justify-between items-center">
                 <div>
                   <div className="font-medium capitalize">{l.kind} lesson #{l.id} {l.is_extra ? "(Extra)" : ""}</div>
-                  <div className="text-xs text-slate-500">{new Date(l.start_at).toLocaleString()}</div>
+                  <div className="text-xs text-slate-500">{new Date(l.start_at).toLocaleString("en-IN", { hour12: true })}</div>
                 </div>
                 <Badge color={l.status === "completed" ? "green" : l.status === "booked" ? "indigo" : "amber"}>{l.status}</Badge>
               </div>
@@ -278,7 +278,7 @@ export default function LearnerProfilePage() {
                 <div>
                   <div className="text-sm font-medium text-slate-800">{ev.title}</div>
                   {ev.detail && <div className="text-xs text-slate-500">{ev.detail}</div>}
-                  <div className="text-[11px] text-slate-400">{new Date(ev.at).toLocaleString()}</div>
+                  <div className="text-[11px] text-slate-400">{new Date(ev.at).toLocaleString("en-IN", { hour12: true })}</div>
                 </div>
               </div>
             ))}

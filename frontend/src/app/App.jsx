@@ -87,7 +87,7 @@ function Shell() {
   if (!user) return <LoginPage />;
 
   const visibleNav = nav.filter((n) => !n.roles || n.roles.includes(user.role));
-  const isSidebar = ["staff", "owner"].includes(user.role);
+  const isSidebar = ["staff", "owner", "learner", "parent"].includes(user.role);
 
   const defaultHomeByRole = {
     owner: "/dashboard",
@@ -108,7 +108,11 @@ function Shell() {
           </div>
           <nav className="flex-1 space-y-1">
             {visibleNav.map((item) => {
-              const active = loc.pathname.startsWith(item.path);
+              const active = item.path.includes("?")
+                ? `${loc.pathname}${loc.search}` === item.path
+                : item.path === "/home"
+                  ? loc.pathname === "/home" && !loc.search
+                  : loc.pathname.startsWith(item.path);
               return (
                 <Link
                   key={item.path}

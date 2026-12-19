@@ -15,5 +15,10 @@ export const routes = [
 export const nav = [
   { label: "Enquiries", path: "/enquiries", roles: ["staff", "owner"] },
   { label: "Learners", path: "/learners", roles: ["staff", "owner"] },
-  { label: "Home", path: "/home", roles: ["learner", "parent"] },
+  { label: "Overview & Profile", path: "/home", roles: ["learner", "parent"] },
+  { label: "My Course", path: "/home?tab=course", roles: ["learner", "parent"] },
+  { label: "Course Catalog", path: "/home?tab=catalog", roles: ["learner", "parent"] },
+  { label: "Documents & LL", path: "/home?tab=documents", roles: ["learner", "parent"] },
+  { label: "Billing & Invoices", path: "/home?tab=billing", roles: ["learner", "parent"] },
+  { label: "Recent Activity", path: "/home?tab=activity", roles: ["learner", "parent"] },
 ];

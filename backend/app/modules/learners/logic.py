@@ -1,4 +1,4 @@
-REQUIRED_DOC_KINDS = ("id_proof", "address_proof", "photo")
+REQUIRED_DOC_KINDS = ("id_proof", "photo")
 
 def format_learner_code(seq: int) -> str:
     return f"FG-{seq:04d}"

@@ -75,7 +75,7 @@ export default function DashboardPage() {
                 <span className="font-medium text-slate-800">{a.title}</span>
                 {a.learner_name && <span className="text-slate-500 ml-2">({a.learner_code} {a.learner_name})</span>}
               </div>
-              <span className="text-slate-400">{new Date(a.at).toLocaleString()}</span>
+              <span className="text-slate-400">{new Date(a.at).toLocaleString("en-IN", { hour12: true })}</span>
             </div>
           ))}
         </div>

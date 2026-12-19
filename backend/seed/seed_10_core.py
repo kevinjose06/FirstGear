@@ -9,9 +9,9 @@ fake = Faker("en_IN")
 Faker.seed(42)
 
 COURSES = [
-    dict(code="TW", name="Two-Wheeler", price=3500, vehicle_kind="scooter", lessons_total=10, lesson_minutes=60, per_lesson=False, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=1),
-    dict(code="CL", name="Car Learner", price=7500, vehicle_kind="car", lessons_total=20, lesson_minutes=60, per_lesson=False, includes_pickup=True, includes_licence_service=False, sim_sessions=4, theory_classes=3),
-    dict(code="CLL", name="Car + Licence", price=10500, vehicle_kind="car", lessons_total=20, lesson_minutes=60, per_lesson=False, includes_pickup=True, includes_licence_service=True, sim_sessions=4, theory_classes=4),
+    dict(code="TW", name="Two-Wheeler", price=3500, vehicle_kind="scooter", lessons_total=10, lesson_minutes=30, per_lesson=False, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=1),
+    dict(code="CL", name="Car Learner", price=7500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=False, sim_sessions=4, theory_classes=3),
+    dict(code="CLL", name="Car + Licence", price=10500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=True, sim_sessions=4, theory_classes=4),
     dict(code="RF", name="Refresher", price=700, vehicle_kind="car", lessons_total=0, lesson_minutes=60, per_lesson=True, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=0),
 ]
 

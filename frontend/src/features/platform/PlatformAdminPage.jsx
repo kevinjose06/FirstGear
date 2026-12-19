@@ -131,7 +131,7 @@ export default function PlatformAdminPage() {
               <tbody className="divide-y">
                 {audit.map((a) => (
                   <tr key={a.id}>
-                    <td className="py-2 text-slate-400">{new Date(a.created_at).toLocaleString()}</td>
+                    <td className="py-2 text-slate-400">{new Date(a.created_at).toLocaleString("en-IN", { hour12: true })}</td>
                     <td className="font-medium">{a.actor_name} <span className="text-slate-400">({a.actor_role})</span></td>
                     <td><Badge color="indigo">{a.action}</Badge></td>
                     <td>{a.entity_type} {a.entity_id ? `#${a.entity_id}` : ""}</td>
@@ -254,7 +254,7 @@ export default function PlatformAdminPage() {
                   <div>
                     <div className="font-semibold text-[#A32A2A]">{err.status_code} {err.method} {err.path}</div>
                     <div className="text-slate-700">{err.message}</div>
-                    <div className="text-slate-400 mt-0.5">{new Date(err.created_at).toLocaleString()}</div>
+                    <div className="text-slate-400 mt-0.5">{new Date(err.created_at).toLocaleString("en-IN", { hour12: true })}</div>
                   </div>
                   {err.resolved ? (
                     <Badge color="green">Resolved</Badge>

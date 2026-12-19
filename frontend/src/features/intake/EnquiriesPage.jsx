@@ -256,7 +256,7 @@ export default function EnquiriesPage() {
                 <div key={f.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
                   <div className="flex justify-between font-medium text-slate-800">
                     <span>{f.channel.toUpperCase()} — {f.outcome}</span>
-                    <span className="text-slate-400 flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(f.created_at).toLocaleString()}</span>
+                    <span className="text-slate-400 flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(f.created_at).toLocaleString("en-IN", { hour12: true })}</span>
                   </div>
                   <div className="text-slate-600 mt-1">{f.notes}</div>
                   <div className="text-[11px] text-slate-400 mt-1">By {f.staff_name}</div>
