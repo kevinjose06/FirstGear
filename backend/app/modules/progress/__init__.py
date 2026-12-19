@@ -1,3 +1,4 @@
-from fastapi import APIRouter
+"""Progress module registration."""
 
-router = APIRouter()
+from . import handlers, models  # noqa: F401
+from .router import router
