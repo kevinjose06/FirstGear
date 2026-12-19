@@ -91,7 +91,10 @@ function Shell() {
           </div>
           <div className="flex items-center gap-3">
             <AlertsBell />
-            <button onClick={logout} className="text-xs text-slate-500 hover:text-slate-800 md:hidden">
+            <button
+              onClick={logout}
+              className={`text-xs text-slate-500 hover:text-slate-800 ${isSidebar ? "md:hidden" : ""}`}
+            >
               Logout
             </button>
           </div>
