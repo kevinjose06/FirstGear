@@ -26,9 +26,9 @@ function isWithinThreeHours(startIso) {
 const STATUS_BADGE = {
   booked: "bg-indigo-100 text-indigo-800",
   completed: "bg-emerald-100 text-emerald-800",
-  cancelled: "bg-slate-100 text-slate-600",
+  cancelled: "bg-[#F5F3EE] text-slate-600",
   cancelled_late: "bg-amber-100 text-amber-800",
-  no_show: "bg-rose-100 text-rose-800",
+  no_show: "bg-[#A32A2A] text-white",
 };
 
 export default function MyLessons() {
@@ -145,7 +145,7 @@ export default function MyLessons() {
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-4">
       {/* Countdown ring */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center gap-4">
+      <div className="bg-white rounded-2xl border border-[#D9D5CC] p-4 flex items-center gap-4">
         <div
           className="w-16 h-16 rounded-full flex items-center justify-center shrink-0"
           style={{
@@ -169,7 +169,7 @@ export default function MyLessons() {
       {loading ? (
         <div className="text-center py-8 text-slate-500 text-sm">Loading lessons…</div>
       ) : lessons.length === 0 ? (
-        <div className="text-center py-8 bg-white rounded-xl border border-dashed border-slate-300 text-slate-500 text-sm">
+        <div className="text-center py-8 bg-white rounded-xl border border-dashed border-[#CFCABF] text-slate-500 text-sm">
           No lessons yet. Head to Book lesson to schedule your first slot.
         </div>
       ) : (
@@ -177,13 +177,13 @@ export default function MyLessons() {
           {lessons.map((l) => (
             <div
               key={l.id}
-              className="bg-white rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3"
+              className="bg-white rounded-xl border border-[#D9D5CC] p-3 flex flex-wrap items-center justify-between gap-3"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-indigo-600" />
+                  <CalendarClock className="w-4 h-4 text-[#8A6A2E]" />
                   <span className="font-semibold text-sm text-slate-900">{formatDT(l.start_at)}</span>
-                  <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[l.status] || "bg-slate-100"}`}>
+                  <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[l.status] || "bg-[#F5F3EE]"}`}>
                     {l.status.replace("_", " ")}
                   </span>
                   {l.is_extra && (
@@ -201,14 +201,14 @@ export default function MyLessons() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => openMoveModal(l)}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-indigo-200 text-indigo-600 hover:bg-indigo-50 flex items-center gap-1"
+                    className="text-xs px-3 py-1.5 rounded-lg border border-[#D9D5CC] text-[#8A6A2E] hover:bg-[#F0EEE8] flex items-center gap-1"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" />
                     Move
                   </button>
                   <button
                     onClick={() => setCancelTarget(l)}
-                    className="text-xs px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center gap-1"
+                    className="text-xs px-3 py-1.5 rounded-lg border border-[#A32A2A] text-[#A32A2A] hover:bg-white flex items-center gap-1"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     Cancel
@@ -242,12 +242,12 @@ export default function MyLessons() {
                 type="date"
                 value={moveDate}
                 onChange={(e) => setMoveDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
               />
             </div>
 
             {moveError && (
-              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+              <div className="p-2.5 rounded-lg bg-white border border-[#A32A2A] text-[#A32A2A] text-xs">
                 {moveError}
               </div>
             )}
@@ -259,9 +259,9 @@ export default function MyLessons() {
                 <div className="text-xs text-slate-400 py-4 text-center">No free slots on this date.</div>
               ) : (
                 moveSlots.map((slot) => (
-                  <div key={slot.start} className="rounded-lg border border-slate-200 p-2">
+                  <div key={slot.start} className="rounded-lg border border-[#D9D5CC] p-2">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 mb-1.5">
-                      <Clock className="w-3.5 h-3.5 text-indigo-600" />
+                      <Clock className="w-3.5 h-3.5 text-[#8A6A2E]" />
                       {formatTime(slot.start)} – {formatTime(slot.end)}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -275,8 +275,8 @@ export default function MyLessons() {
                             onClick={() => setSelectedMoveOpt({ start: slot.start, instructor: inst })}
                             className={`text-[11px] px-2.5 py-1 rounded border transition ${
                               isSel
-                                ? "bg-indigo-600 text-white border-indigo-600"
-                                : "bg-white text-slate-700 border-slate-200 hover:border-indigo-400"
+                                ? "bg-[#1F2328] text-white border-[#1F2328]"
+                                : "bg-white text-slate-700 border-[#D9D5CC] hover:border-indigo-400"
                             }`}
                           >
                             {inst.name} ({inst.vehicle_label})
@@ -292,14 +292,14 @@ export default function MyLessons() {
             <div className="flex justify-end gap-2 pt-1">
               <button
                 onClick={() => setMoveTarget(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700"
+                className="px-4 py-2 rounded-lg border border-[#CFCABF] text-sm text-slate-700"
               >
                 Close
               </button>
               <button
                 disabled={busy || !selectedMoveOpt}
                 onClick={confirmMove}
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650] disabled:opacity-50"
               >
                 {busy ? "Moving…" : "Confirm Move"}
               </button>
@@ -329,20 +329,20 @@ export default function MyLessons() {
               placeholder="Reason (optional)"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
             />
 
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setCancelTarget(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700"
+                className="px-4 py-2 rounded-lg border border-[#CFCABF] text-sm text-slate-700"
               >
                 Keep Lesson
               </button>
               <button
                 disabled={busy}
                 onClick={confirmCancel}
-                className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#A32A2A] text-white text-sm font-medium hover:bg-[#8A2222] disabled:opacity-50"
               >
                 {busy ? "Cancelling…" : "Confirm Cancel"}
               </button>

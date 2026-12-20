@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F5F3EE;
+    color: #1A1D21;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}

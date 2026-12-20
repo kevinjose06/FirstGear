@@ -39,7 +39,7 @@ export default function LearnerProgress() {
 
   return (
     <div className="mx-auto max-w-4xl p-4 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <div>
           <h1 className="text-xl font-bold text-slate-900">
             {data.learner_name || `Learner #${data.learner_id}`} — Progress
@@ -51,14 +51,14 @@ export default function LearnerProgress() {
         <div className="flex flex-wrap gap-2">
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              data.ready_for_ll ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
+              data.ready_for_ll ? "bg-emerald-100 text-emerald-800" : "bg-[#F5F3EE] text-slate-600"
             }`}
           >
             {data.ready_for_ll ? "Ready for LL Test" : "LL Practice Pending"}
           </span>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              data.ready_for_driving ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"
+              data.ready_for_driving ? "bg-emerald-100 text-emerald-800" : "bg-[#F5F3EE] text-slate-600"
             }`}
           >
             {data.ready_for_driving ? "Ready for Driving Test" : "Driving Test Not Ready"}
@@ -66,7 +66,7 @@ export default function LearnerProgress() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-base font-semibold text-slate-900">Skill Matrix</h2>
         <div className="space-y-3">
           {data.skills.map((s) => {
@@ -92,7 +92,7 @@ export default function LearnerProgress() {
                     </span>
                   </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#F5F3EE]">
                   <div className={`h-full transition-all ${barColor(s.latest_rating)}`} style={{ width: `${pct}%` }} />
                 </div>
               </div>
@@ -101,7 +101,7 @@ export default function LearnerProgress() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-base font-semibold text-slate-900">Recent Instructor Notes</h2>
         {data.notes.length === 0 ? (
           <p className="text-sm text-slate-500">No lesson notes recorded yet.</p>

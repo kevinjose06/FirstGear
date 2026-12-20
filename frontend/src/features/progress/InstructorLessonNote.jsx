@@ -57,7 +57,7 @@ export default function InstructorLessonNote() {
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+          className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm"
         >
           <option value="car">Car skills</option>
           <option value="scooter">Scooter skills</option>
@@ -67,7 +67,7 @@ export default function InstructorLessonNote() {
       {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
       {saved && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">Note saved!</div>}
 
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <div className="divide-y divide-slate-100">
           {skills.map((skill) => (
             <div key={skill.id} className="flex items-center justify-between py-3">
@@ -90,7 +90,7 @@ export default function InstructorLessonNote() {
                       className={`h-9 w-9 rounded-lg text-sm font-semibold transition ${
                         active
                           ? "bg-amber-400 text-slate-900"
-                          : "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                          : "bg-[#F5F3EE] text-slate-400 hover:bg-slate-200"
                       }`}
                     >
                       {star}
@@ -109,7 +109,7 @@ export default function InstructorLessonNote() {
             value={practised}
             onChange={(e) => setPractised(e.target.value)}
             placeholder="e.g. Reverse parking, hill start, traffic junctions"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
             required
           />
         </div>
@@ -121,7 +121,7 @@ export default function InstructorLessonNote() {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Quick tip for the learner and parent..."
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
           />
         </div>
 

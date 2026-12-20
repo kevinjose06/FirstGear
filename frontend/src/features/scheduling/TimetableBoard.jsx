@@ -1,28 +1,31 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, UserX, Wrench } from "lucide-react";
+import { RefreshCw, UserX, Wrench, CheckCircle2 } from "lucide-react";
 import { api } from "../../shared/api";
+import { showToast } from "../../shared/toast";
 
 function formatTime(iso) {
   return new Date(iso).toLocaleTimeString("en-IN", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hour12: true,
   });
 }
 
 const STATUS_STYLE = {
-  booked: "bg-indigo-100 border-indigo-300 text-indigo-900 hover:bg-indigo-200 cursor-pointer",
+  booked: "bg-indigo-100 border-[#8A6A2E] text-[#1F2328] hover:bg-indigo-200 cursor-pointer",
   completed: "bg-emerald-100 border-emerald-300 text-emerald-900",
-  cancelled: "bg-slate-100 border-slate-200 text-slate-500 line-through",
+  cancelled: "bg-[#F5F3EE] border-[#D9D5CC] text-slate-500 line-through",
   cancelled_late: "bg-amber-100 border-amber-300 text-amber-900",
-  no_show: "bg-rose-100 border-rose-300 text-rose-900",
+  no_show: "bg-[#A32A2A] border-rose-300 text-rose-900",
 };
 
 export default function TimetableBoard() {
-  const [targetDate, setTargetDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [targetDate, setTargetDate] = useState(() => new Date().toLocaleDateString("en-CA"));
   const [board, setBoard] = useState({ instructors: [], vehicles: [], lessons: [] });
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
+  const [selectedVehId, setSelectedVehId] = useState("");
+  const [selectedInstId, setSelectedInstId] = useState("with_lessons");
 
   // Click-to-move state
   const [editLesson, setEditLesson] = useState(null);
@@ -85,7 +88,9 @@ export default function TimetableBoard() {
         date_to: targetDate,
         reason: "sick",
       });
-      setToast(`${inst.name} marked sick — affected lessons automatically replanned.`);
+      const msg = `${inst.name} marked on leave for ${targetDate} — affected lessons replanned.`;
+      setToast(msg);
+      showToast(msg, "success");
       load();
     } catch (err) {
       setToast(err?.response?.data?.detail || "Could not mark instructor sick");
@@ -100,10 +105,25 @@ export default function TimetableBoard() {
         date_to: targetDate,
         reason: "garage",
       });
-      setToast(`${veh.label} sent to garage — affected lessons automatically replanned.`);
+      const msg = `${veh.label} sent to garage for ${targetDate} — affected lessons replanned.`;
+      setToast(msg);
+      showToast(msg, "success");
       load();
     } catch (err) {
       setToast(err?.response?.data?.detail || "Could not move vehicle to garage");
+    }
+  }
+
+  async function markVehicleAvailable(veh) {
+    setToast("");
+    try {
+      await api.patch(`/fleet/vehicles/${veh.id}`, { status: "available" });
+      const msg = `${veh.label} marked available.`;
+      setToast(msg);
+      showToast(msg, "success");
+      load();
+    } catch (err) {
+      setToast(err?.response?.data?.detail || "Could not mark vehicle available");
     }
   }
 
@@ -127,11 +147,11 @@ export default function TimetableBoard() {
             type="date"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+            className="rounded-lg border border-[#CFCABF] px-3 py-1.5 text-sm bg-white"
           />
           <button
             onClick={load}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm hover:bg-slate-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFCABF] bg-white text-sm hover:bg-slate-50"
           >
             <RefreshCw className="w-4 h-4" /> Refresh
           </button>
@@ -139,92 +159,159 @@ export default function TimetableBoard() {
       </div>
 
       {toast && (
-        <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm">
+        <div className="p-3 rounded-xl bg-[#F0EEE8] border border-[#D9D5CC] text-[#1F2328] text-sm">
           {toast}
         </div>
       )}
 
-      {/* Vehicle quick bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-3">
-        <div className="text-xs font-semibold text-slate-500 uppercase mb-2">Vehicles quick action</div>
-        <div className="flex flex-wrap gap-2">
-          {board.vehicles.map((v) => (
-            <button
-              key={v.id}
-              onClick={() => sendVehicleToGarage(v)}
-              className={`text-xs px-2.5 py-1 rounded-lg border flex items-center gap-1 ${
-                v.status === "available"
-                  ? "bg-white border-slate-200 text-slate-700 hover:border-amber-400"
-                  : "bg-amber-50 border-amber-300 text-amber-800"
-              }`}
-              title="Send to garage & replan lessons"
-            >
-              <Wrench className="w-3 h-3" />
-              {v.label} ({v.status})
-            </button>
-          ))}
+      {/* Compact Vehicle & Instructor selectors */}
+      <div className="bg-white rounded border border-[#D9D5CC] p-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-semibold text-[#4B5058] uppercase tracking-wide w-24 shrink-0">Vehicle:</span>
+          <select
+            value={selectedVehId}
+            onChange={(e) => setSelectedVehId(e.target.value)}
+            className="flex-1 max-w-md rounded border border-[#CFCABF] bg-white px-3 py-1.5 text-sm"
+          >
+            <option value="">Select vehicle ({board.vehicles.length})</option>
+            {board.vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label} — {v.status}
+              </option>
+            ))}
+          </select>
+          {(() => {
+            const selectedVeh = board.vehicles.find((v) => String(v.id) === String(selectedVehId));
+            if (selectedVeh && selectedVeh.status !== "available") {
+              return (
+                <button
+                  type="button"
+                  onClick={() => markVehicleAvailable(selectedVeh)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#2F6B52] bg-white text-xs font-medium text-[#2F6B52] hover:bg-[#EFECE5] shrink-0"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Mark available
+                </button>
+              );
+            }
+            return (
+              <button
+                type="button"
+                disabled={!selectedVeh}
+                onClick={() => selectedVeh && sendVehicleToGarage(selectedVeh)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[#1F2328] bg-white text-xs font-medium text-[#1F2328] hover:bg-[#EFECE5] disabled:opacity-50 shrink-0"
+              >
+                <Wrench className="w-3.5 h-3.5" /> Send to garage &amp; replan
+              </button>
+            );
+          })()}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E7E3DA]">
+          <span className="text-xs font-semibold text-[#4B5058] uppercase tracking-wide w-24 shrink-0">Instructor:</span>
+          <select
+            value={selectedInstId}
+            onChange={(e) => setSelectedInstId(e.target.value)}
+            className="flex-1 max-w-md rounded border border-[#CFCABF] bg-white px-3 py-1.5 text-sm"
+          >
+            <option value="with_lessons">
+              Instructors with lessons ({board.instructors.filter((i) => (lessonsByInst[i.id] || []).length > 0).length})
+            </option>
+            {board.instructors.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.name} ({i.shift}){i.on_leave ? " — On Leave" : ""} [{(lessonsByInst[i.id] || []).length} lessons]
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
-      {/* Instructor timetable grid */}
+      {/* Focused Instructor & Lessons View */}
       {loading ? (
-        <div className="text-center py-10 text-slate-500 text-sm">Loading timetable…</div>
+        <div className="text-center py-10 text-[#6B7078] text-sm">Loading timetable…</div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th className="text-left px-4 py-2.5 font-semibold text-slate-700 w-56">Instructor</th>
-                <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Lessons</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {board.instructors.map((inst) => {
-                const instLessons = lessonsByInst[inst.id] || [];
-                return (
-                  <tr key={inst.id}>
-                    <td className="px-4 py-3 align-top">
-                      <div className="font-semibold text-slate-900">{inst.name}</div>
-                      <div className="text-xs text-slate-500 capitalize">
-                        {inst.shift} shift · {inst.skills}
-                      </div>
-                      <button
-                        onClick={() => markInstructorSick(inst)}
-                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border border-rose-200 text-rose-600 hover:bg-rose-50"
-                      >
-                        <UserX className="w-3 h-3" /> Mark sick
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      {instLessons.length === 0 ? (
-                        <span className="text-xs text-slate-400">No lessons</span>
-                      ) : (
-                        <div className="flex flex-wrap gap-2">
-                          {instLessons.map((l) => (
-                            <button
-                              key={l.id}
-                              type="button"
-                              disabled={l.status !== "booked"}
-                              onClick={() => openLessonMove(l)}
-                              className={`text-left rounded-lg border px-2.5 py-1.5 text-xs transition ${STATUS_STYLE[l.status] || "bg-slate-100"}`}
-                            >
-                              <div className="font-semibold">
-                                {formatTime(l.start_at)}–{formatTime(l.end_at)}
-                              </div>
-                              <div>
-                                L#{l.learner_id} · V#{l.vehicle_id} · {l.kind}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </td>
+        (() => {
+          const visibleInstructors =
+            selectedInstId === "with_lessons"
+              ? board.instructors.filter((inst) => (lessonsByInst[inst.id] || []).length > 0)
+              : board.instructors.filter((inst) => String(inst.id) === String(selectedInstId));
+
+          if (visibleInstructors.length === 0) {
+            return (
+              <div className="bg-white rounded border border-[#D9D5CC] p-8 text-center text-sm text-[#6B7078]">
+                {selectedInstId === "with_lessons"
+                  ? "No instructors have lessons on this date. Pick an instructor from the dropdown above to inspect or mark leave."
+                  : "No lessons found for this instructor."}
+              </div>
+            );
+          }
+
+          return (
+            <div className="bg-white rounded border border-[#D9D5CC] overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-[#F0EEE8] border-b border-[#D9D5CC]">
+                  <tr>
+                    <th className="text-left px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[#4B5058] w-64">Instructor</th>
+                    <th className="text-left px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[#4B5058]">Lessons</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-[#E7E3DA]">
+                  {visibleInstructors.map((inst) => {
+                    const instLessons = lessonsByInst[inst.id] || [];
+                    return (
+                      <tr key={inst.id}>
+                        <td className="px-4 py-3 align-top">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-[#1A1D21]">{inst.name}</span>
+                            {inst.on_leave && (
+                              <span className="px-1.5 py-0.5 rounded-sm border border-[#B45309] text-[#B45309] text-[10px] font-medium">
+                                On Leave
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-[#6B7078] capitalize">
+                            {inst.shift} shift · {inst.skills}
+                          </div>
+                          {!inst.on_leave && (
+                            <button
+                              onClick={() => markInstructorSick(inst)}
+                              className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border border-[#A32A2A] text-[#A32A2A] hover:bg-[#EFECE5]"
+                            >
+                              <UserX className="w-3 h-3" /> Mark sick
+                            </button>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {instLessons.length === 0 ? (
+                            <span className="text-xs text-[#8B857A]">No lessons scheduled on {targetDate}</span>
+                          ) : (
+                            <div className="flex flex-wrap gap-2">
+                              {instLessons.map((l) => (
+                                <button
+                                  key={l.id}
+                                  type="button"
+                                  disabled={l.status !== "booked"}
+                                  onClick={() => openLessonMove(l)}
+                                  className={`text-left rounded border px-2.5 py-1.5 text-xs transition ${STATUS_STYLE[l.status] || "bg-[#F5F3EE]"}`}
+                                >
+                                  <div className="font-semibold tabular-nums">
+                                    {formatTime(l.start_at)}–{formatTime(l.end_at)} ({l.duration_min}m)
+                                  </div>
+                                  <div>
+                                    Learner #{l.learner_id} · {board.vehicles.find((v) => v.id === l.vehicle_id)?.label || `Vehicle #${l.vehicle_id}`} · {l.kind}
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()
       )}
 
       {/* Click-to-move Modal */}
@@ -237,7 +324,7 @@ export default function TimetableBoard() {
             </p>
 
             {moveError && (
-              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+              <div className="p-2.5 rounded-lg bg-white border border-[#A32A2A] text-[#A32A2A] text-xs">
                 {moveError}
               </div>
             )}
@@ -250,7 +337,7 @@ export default function TimetableBoard() {
                   required
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </div>
               <div>
@@ -261,7 +348,7 @@ export default function TimetableBoard() {
                   required
                   value={newTime}
                   onChange={(e) => setNewTime(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </div>
             </div>
@@ -271,7 +358,7 @@ export default function TimetableBoard() {
               <select
                 value={newInstId}
                 onChange={(e) => setNewInstId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
               >
                 {board.instructors.map((i) => (
                   <option key={i.id} value={i.id}>
@@ -286,7 +373,7 @@ export default function TimetableBoard() {
               <select
                 value={newVehId}
                 onChange={(e) => setNewVehId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
               >
                 {board.vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -300,14 +387,14 @@ export default function TimetableBoard() {
               <button
                 type="button"
                 onClick={() => setEditLesson(null)}
-                className="px-4 py-2 rounded-lg border border-slate-300 text-sm text-slate-700"
+                className="px-4 py-2 rounded-lg border border-[#CFCABF] text-sm text-slate-700"
               >
                 Cancel
               </button>
               <button
                 disabled={moving}
                 type="submit"
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650] disabled:opacity-50"
               >
                 {moving ? "Moving…" : "Save Move"}
               </button>

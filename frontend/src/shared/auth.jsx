@@ -15,9 +15,13 @@ export function AuthProvider({ children }) {
     }
     api
       .get("/accounts/me")
-      .then((res) => setUser(res.data))
+      .then((res) => {
+        localStorage.setItem("user", JSON.stringify(res.data));
+        setUser(res.data);
+      })
       .catch(() => {
         localStorage.removeItem("token");
+        localStorage.removeItem("user");
         setUser(null);
       })
       .finally(() => setLoading(false));
@@ -26,12 +30,14 @@ export function AuthProvider({ children }) {
   async function login(phone, otp = "1234") {
     const res = await api.post("/accounts/login", { phone, otp });
     localStorage.setItem("token", res.data.access_token);
+    localStorage.setItem("user", JSON.stringify(res.data.user));
     setUser(res.data.user);
     return res.data.user;
   }
 
   function logout() {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setUser(null);
   }
 

@@ -1,3 +1,2 @@
-from fastapi import APIRouter
-
-router = APIRouter()
+from . import models, handlers
+from .router import router

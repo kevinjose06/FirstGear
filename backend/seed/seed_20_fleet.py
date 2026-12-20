@@ -50,7 +50,7 @@ def _seed_vehicles(db: Session):
         return db.query(Vehicle).order_by(Vehicle.id.asc()).all()
 
     vehicles = []
-    for i in range(1, 13):
+    for i in range(1, 61):
         vehicles.append(
             Vehicle(
                 label=f"Car {i}",
@@ -59,11 +59,11 @@ def _seed_vehicles(db: Session):
                 model=CAR_MODELS[(i - 1) % len(CAR_MODELS)],
                 dual_control=True,
                 status="available",
-                odometer=18000 + i * 2400,
+                odometer=18000 + i * 1200,
                 active=True,
             )
         )
-    for i in range(1, 7):
+    for i in range(1, 41):
         vehicles.append(
             Vehicle(
                 label=f"Scooter {i}",
@@ -72,7 +72,7 @@ def _seed_vehicles(db: Session):
                 model=SCOOTER_MODELS[(i - 1) % len(SCOOTER_MODELS)],
                 dual_control=False,
                 status="available",
-                odometer=5000 + i * 900,
+                odometer=5000 + i * 500,
                 active=True,
             )
         )
@@ -97,6 +97,20 @@ def _seed_instructors(db: Session):
         )
         for name, phone, gender, shift, skills in INSTRUCTORS
     ]
+    shifts = ("morning", "evening", "full")
+    skill_opts = ("car", "car,scooter", "scooter,car")
+    for i in range(11, 101):
+        rows.append(
+            Instructor(
+                name=f"Instructor {i}",
+                phone=f"982200{1000 + i}",
+                gender="female" if i % 3 == 0 else "male",
+                shift=shifts[i % 3],
+                skills=skill_opts[i % 3],
+                hourly_pay=Decimal("250.00"),
+                active=True,
+            )
+        )
     db.add_all(rows)
     db.commit()
     return db.query(Instructor).order_by(Instructor.id.asc()).all()
@@ -159,7 +173,7 @@ def _seed_history_lessons_and_fines(db: Session, instructors, vehicles):
                 is_scooter = learner["vehicle_interest"] == "scooter"
                 inst_pool = scooter_inst if is_scooter else car_inst
                 veh_pool = scooters if is_scooter else cars
-                dur = 30 if is_scooter else 45
+                dur = 60
 
                 inst = inst_pool[(day_offset + s_idx + k) % len(inst_pool)]
                 veh = veh_pool[(day_offset + s_idx + k) % len(veh_pool)]
@@ -215,8 +229,8 @@ def _seed_history_lessons_and_fines(db: Session, instructors, vehicles):
                 vehicle_id=veh.id,
                 kind="regular",
                 start_at=start_at,
-                end_at=start_at + timedelta(minutes=45),
-                duration_min=45,
+                end_at=start_at + timedelta(minutes=60),
+                duration_min=60,
                 block_start_at=start_at,
                 status="booked",
                 is_extra=False,

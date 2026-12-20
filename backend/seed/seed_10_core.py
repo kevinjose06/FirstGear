@@ -9,10 +9,10 @@ fake = Faker("en_IN")
 Faker.seed(42)
 
 COURSES = [
-    dict(code="TW", name="Two-Wheeler Scooter", price=3500, vehicle_kind="scooter", lessons_total=10, lesson_minutes=45, per_lesson=False, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=2),
-    dict(code="CL", name="Car Learning", price=7500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=False, sim_sessions=2, theory_classes=3),
-    dict(code="CLL", name="Car + Licence Package", price=9500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=True, sim_sessions=2, theory_classes=4),
-    dict(code="RF", name="Refresher (Per Lesson)", price=500, vehicle_kind="car", lessons_total=0, lesson_minutes=45, per_lesson=True, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=0),
+    dict(code="TW", name="Two-Wheeler", price=3500, vehicle_kind="scooter", lessons_total=10, lesson_minutes=30, per_lesson=False, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=1),
+    dict(code="CL", name="Car Learner", price=7500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=False, sim_sessions=4, theory_classes=3),
+    dict(code="CLL", name="Car + Licence", price=10500, vehicle_kind="car", lessons_total=20, lesson_minutes=45, per_lesson=False, includes_pickup=True, includes_licence_service=True, sim_sessions=4, theory_classes=4),
+    dict(code="RF", name="Refresher", price=700, vehicle_kind="car", lessons_total=0, lesson_minutes=60, per_lesson=True, includes_pickup=False, includes_licence_service=False, sim_sessions=0, theory_classes=0),
 ]
 
 def run(db: Session):
@@ -35,9 +35,9 @@ def run(db: Session):
     statuses = ["trial", "enrolled", "active", "active", "active", "completed"]
 
     learners = []
-    for i in range(1, 61):
+    for i in range(1, 201):
         st = statuses[i % len(statuses)]
-        has_ll = i % 2 == 0
+        has_ll = True if st in ("enrolled", "active", "completed") else (i % 4 == 0)
         ll_issue = date.today() - timedelta(days=35 + (i % 90)) if has_ll else None
         phone = f"98{10000000 + i:08d}"
         parent_phone = f"97{10000000 + i:08d}"
@@ -59,7 +59,7 @@ def run(db: Session):
             pickup_required=(i % 2 == 1),
             pickup_address=f"{areas[i % len(areas)]}, Pune",
             preferred_instructor_gender="female" if i % 4 == 0 else None,
-            created_at=now - timedelta(days=60 - i),
+            created_at=now - timedelta(days=i % 90),
         )
         db.add(learner)
         learners.append(learner)
@@ -96,9 +96,9 @@ def run(db: Session):
                 ref_id=course.id,
             ))
 
-    # 15 enquiries
+    # 100 enquiries
     enq_statuses = ["new", "contacted", "trial_booked", "converted", "lost"]
-    for i in range(1, 16):
+    for i in range(1, 101):
         st = enq_statuses[i % len(enq_statuses)]
         db.add(Enquiry(
             name=fake.name(),

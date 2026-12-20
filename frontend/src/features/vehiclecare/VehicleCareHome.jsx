@@ -103,7 +103,7 @@ export default function VehicleCareHome() {
             onClick={() =>
               api.post("/vehiclecare/run-checks").then(() => setStatusMsg("Expiry alerts published."))
             }
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+            className="rounded-lg border border-[#CFCABF] bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
           >
             Send Expiry Alerts
           </button>
@@ -113,7 +113,7 @@ export default function VehicleCareHome() {
       {statusMsg && <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700">{statusMsg}</div>}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
           <h2 className="mb-3 text-base font-semibold text-slate-900">Expiring Papers (Next 30 Days)</h2>
           {due.documents.length === 0 ? (
             <p className="text-sm text-slate-500">All vehicle papers are up to date.</p>
@@ -142,7 +142,7 @@ export default function VehicleCareHome() {
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
           <h2 className="mb-3 text-base font-semibold text-slate-900">Services Due</h2>
           {due.services.length === 0 ? (
             <p className="text-sm text-slate-500">No services due soon.</p>
@@ -168,11 +168,11 @@ export default function VehicleCareHome() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#D9D5CC] bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-base font-semibold text-slate-900">Vehicle Cost Summary</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-[#D9D5CC] text-xs uppercase text-slate-500">
               <tr>
                 <th className="py-2">Vehicle</th>
                 <th className="py-2">Fuel</th>
@@ -186,7 +186,7 @@ export default function VehicleCareHome() {
               {costs.map((c) => (
                 <tr key={c.vehicle_id} className={c.breakdowns_count >= 2 ? "bg-red-50" : ""}>
                   <td className="py-2 font-medium">
-                    <Link to={`/vehicle-care/${c.vehicle_id}`} className="text-blue-700 hover:underline">
+                    <Link to={`/vehicle-care/${c.vehicle_id}`} className="text-[#8A6A2E] hover:underline">
                       {c.label}
                     </Link>
                   </td>
@@ -219,7 +219,7 @@ export default function VehicleCareHome() {
               <select
                 value={form.vehicle_id}
                 onChange={(e) => setForm({ ...form, vehicle_id: e.target.value })}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
               >
                 {costs.length > 0 ? (
                   costs.map((c) => (
@@ -241,7 +241,7 @@ export default function VehicleCareHome() {
                     <select
                       value={form.kind}
                       onChange={(e) => setForm({ ...form, kind: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                     >
                       <option value="insurance">Insurance</option>
                       <option value="puc">PUC</option>
@@ -256,7 +256,7 @@ export default function VehicleCareHome() {
                       required
                       value={form.expires_on}
                       onChange={(e) => setForm({ ...form, expires_on: e.target.value })}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -266,14 +266,14 @@ export default function VehicleCareHome() {
                     placeholder="Policy / Doc Number"
                     value={form.number}
                     onChange={(e) => setForm({ ...form, number: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                   <input
                     type="number"
                     placeholder="Cost (₹)"
                     value={form.cost}
                     onChange={(e) => setForm({ ...form, cost: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                 </div>
               </>
@@ -287,14 +287,14 @@ export default function VehicleCareHome() {
                     placeholder="Kind (e.g. periodic_service)"
                     value={form.kind}
                     onChange={(e) => setForm({ ...form, kind: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                   <input
                     type="number"
                     placeholder="Cost (₹)"
                     value={form.cost}
                     onChange={(e) => setForm({ ...form, cost: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -303,14 +303,14 @@ export default function VehicleCareHome() {
                     placeholder="Odometer (km)"
                     value={form.odometer}
                     onChange={(e) => setForm({ ...form, odometer: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                   <input
                     type="date"
                     placeholder="Next due on"
                     value={form.next_due_on}
                     onChange={(e) => setForm({ ...form, next_due_on: e.target.value })}
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                   />
                 </div>
                 <input
@@ -318,7 +318,7 @@ export default function VehicleCareHome() {
                   placeholder="Notes"
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </>
             )}
@@ -332,7 +332,7 @@ export default function VehicleCareHome() {
                   placeholder="Litres"
                   value={form.litres}
                   onChange={(e) => setForm({ ...form, litres: e.target.value })}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
                 <input
                   type="number"
@@ -340,14 +340,14 @@ export default function VehicleCareHome() {
                   placeholder="Amount (₹)"
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
                 <input
                   type="number"
                   placeholder="Odometer"
                   value={form.odometer}
                   onChange={(e) => setForm({ ...form, odometer: e.target.value })}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
                 />
               </div>
             )}

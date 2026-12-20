@@ -25,6 +25,8 @@ class EnquiryCreate(BaseModel):
     area: str | None = None
     source: str = "call"
     notes: str | None = None
+    assigned_to_name: str | None = None
+    next_followup_at: datetime | None = None
 
 class EnquiryUpdate(BaseModel):
     status: str | None = None
@@ -33,6 +35,11 @@ class EnquiryUpdate(BaseModel):
     area: str | None = None
     vehicle_interest: str | None = None
     has_ll: bool | None = None
+    assigned_to_name: str | None = None
+    next_followup_at: datetime | None = None
+    trial_lesson_id: int | None = None
+    trial_outcome: str | None = None
+    lost_reason: str | None = None
 
 class EnquiryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -46,8 +53,32 @@ class EnquiryOut(BaseModel):
     source: str
     status: str
     notes: str | None = None
+    assigned_to_name: str | None = None
+    next_followup_at: datetime | None = None
+    trial_lesson_id: int | None = None
+    trial_outcome: str | None = None
+    lost_reason: str | None = None
     created_at: datetime
+    updated_at: datetime
     learner_id: int | None = None
+
+class EnquiryFollowupCreate(BaseModel):
+    channel: str = "call"
+    outcome: str = "contacted"
+    notes: str
+    next_followup_at: datetime | None = None
+    new_status: str | None = None
+
+class EnquiryFollowupOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    enquiry_id: int
+    staff_name: str
+    channel: str
+    outcome: str
+    notes: str
+    next_followup_at: datetime | None = None
+    created_at: datetime
 
 class LearnerCreate(BaseModel):
     name: str
@@ -123,11 +154,16 @@ class EnrollmentOut(BaseModel):
     status: str
     lessons_total: int
     lessons_used: int
+    extra_lessons_purchased: int = 0
     extra_lesson_price: int
     plan: str
     signed_at: datetime | None = None
     signature_path: str | None = None
     joined_at: datetime
+
+class ExtraClassesRequest(BaseModel):
+    count: int = 2
+    reason: str | None = None
 
 class DocumentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

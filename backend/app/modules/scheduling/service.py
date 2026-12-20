@@ -759,6 +759,20 @@ def get_board(db: Session, target_date: date) -> dict:
     instructors = db.query(Instructor).filter(Instructor.active.is_(True)).order_by(Instructor.id.asc()).all()
     vehicles = db.query(Vehicle).filter(Vehicle.active.is_(True)).order_by(Vehicle.id.asc()).all()
     lessons = list_lessons(db, target_date=target_date)
+
+    leave_ids = {
+        r.instructor_id
+        for r in db.query(InstructorLeave)
+        .filter(InstructorLeave.date_from <= target_date, InstructorLeave.date_to >= target_date)
+        .all()
+    }
+    downtime_ids = {
+        r.vehicle_id
+        for r in db.query(VehicleDowntime)
+        .filter(VehicleDowntime.date_from <= target_date, VehicleDowntime.date_to >= target_date)
+        .all()
+    }
+
     return {
         "date": target_date,
         "instructors": [
@@ -768,6 +782,7 @@ def get_board(db: Session, target_date: date) -> dict:
                 "gender": i.gender,
                 "shift": i.shift,
                 "skills": i.skills,
+                "on_leave": i.id in leave_ids,
             }
             for i in instructors
         ],
@@ -776,7 +791,7 @@ def get_board(db: Session, target_date: date) -> dict:
                 "id": v.id,
                 "label": v.label,
                 "kind": v.kind,
-                "status": v.status,
+                "status": "garage" if (v.id in downtime_ids and v.status == "available") else v.status,
             }
             for v in vehicles
         ],

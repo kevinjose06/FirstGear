@@ -41,7 +41,7 @@ def test_learners_logic():
     assert format_learner_code(7) == "FG-0007"
     chk = compute_doc_checklist({"id_proof"})
     assert chk["complete"] is False
-    assert set(chk["missing"]) == {"address_proof", "photo"}
+    assert set(chk["missing"]) == {"photo"}
     assert compute_lessons_remaining(20, 12) == 8
     assert compute_lessons_remaining(0, 3, per_lesson=True) is None
 
@@ -74,7 +74,7 @@ def test_dev1_golden_path():
         assert srch.status_code == 200
         assert any(x["id"] == learner_id for x in srch.json())
 
-        # 5. Upload document
+        # 5. Upload document (including Learner's Licence required for enrollment)
         up = client.post(
             f"/api/learners/learners/{learner_id}/documents",
             data={"kind": "id_proof"},
@@ -82,6 +82,13 @@ def test_dev1_golden_path():
             headers=headers,
         )
         assert up.status_code == 200
+        up_ll = client.post(
+            f"/api/learners/learners/{learner_id}/documents",
+            data={"kind": "ll_copy"},
+            files={"file": ("ll.pdf", b"%PDF-1.4\n", "application/pdf")},
+            headers=headers,
+        )
+        assert up_ll.status_code == 200
 
         # 6. Create enrollment -> triggers welcome notification + timeline
         courses = client.get("/api/learners/courses").json()

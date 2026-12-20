@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 from sqlalchemy.orm import Session
 from app.core.events import publish
 from app.core.storage import save_upload
@@ -8,6 +8,7 @@ from app.modules.learners.logic import compute_doc_checklist, format_learner_cod
 from app.modules.learners.models import (
     Course,
     Enquiry,
+    EnquiryFollowup,
     Enrollment,
     Learner,
     LearnerDocument,
@@ -15,8 +16,10 @@ from app.modules.learners.models import (
 )
 from app.modules.learners.schemas import (
     EnquiryCreate,
+    EnquiryFollowupCreate,
     EnquiryUpdate,
     EnrollmentCreate,
+    ExtraClassesRequest,
     LearnerCreate,
     LearnerUpdate,
 )
@@ -54,9 +57,42 @@ def update_enquiry(db: Session, enquiry_id: int, data: EnquiryUpdate) -> Enquiry
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry not found")
     for k, v in data.model_dump(exclude_unset=True).items():
         setattr(enq, k, v)
+    enq.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(enq)
     return enq
+
+def list_followups(db: Session, enquiry_id: int) -> list[EnquiryFollowup]:
+    return (
+        db.query(EnquiryFollowup)
+        .filter(EnquiryFollowup.enquiry_id == enquiry_id)
+        .order_by(EnquiryFollowup.created_at.desc(), EnquiryFollowup.id.desc())
+        .all()
+    )
+
+def add_followup(db: Session, enquiry_id: int, data: EnquiryFollowupCreate, staff_name: str = "Staff") -> EnquiryFollowup:
+    enq = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
+    if not enq:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enquiry not found")
+    f = EnquiryFollowup(
+        enquiry_id=enquiry_id,
+        staff_name=staff_name,
+        channel=data.channel,
+        outcome=data.outcome,
+        notes=data.notes,
+        next_followup_at=data.next_followup_at,
+    )
+    db.add(f)
+    if data.next_followup_at:
+        enq.next_followup_at = data.next_followup_at
+    if data.new_status:
+        enq.status = data.new_status
+    elif enq.status == "new":
+        enq.status = "contacted"
+    enq.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(f)
+    return f
 
 def convert_enquiry(db: Session, enquiry_id: int) -> Learner:
     enq = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
@@ -117,7 +153,22 @@ def update_learner(db: Session, learner_id: int, data: LearnerUpdate) -> Learner
     learner = get_learner(db, learner_id)
     if not learner:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
-    for k, v in data.model_dump(exclude_unset=True).items():
+    updates = data.model_dump(exclude_unset=True)
+    target_status = updates.get("status", learner.status)
+    target_has_ll = updates.get("has_ll", learner.has_ll)
+    if target_status in ("enrolled", "active", "completed") and not target_has_ll:
+        has_ll_doc = (
+            db.query(LearnerDocument)
+            .filter(LearnerDocument.learner_id == learner.id, LearnerDocument.kind == "ll_copy")
+            .first()
+            is not None
+        )
+        if not has_ll_doc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Cannot set status to enrolled/active/completed without a Learner's Licence (LL).",
+            )
+    for k, v in updates.items():
         setattr(learner, k, v)
     db.commit()
     db.refresh(learner)
@@ -129,6 +180,15 @@ def upload_document(db: Session, learner_id: int, kind: str, file: UploadFile) -
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
     path = save_upload(file, f"learners/{learner_id}")
     doc = LearnerDocument(learner_id=learner_id, kind=kind, file_path=path)
+    if kind == "ll_copy":
+        learner.has_ll = True
+        try:
+            db.execute(
+                text("UPDATE licence_cases SET stage = 'documents_collected' WHERE learner_id = :lid AND stage = 'documents_pending'"),
+                {"lid": learner_id},
+            )
+        except Exception:
+            pass
     db.add(doc)
     db.add(TimelineEvent(
         learner_id=learner_id,
@@ -161,6 +221,18 @@ def create_enrollment(db: Session, data: EnrollmentCreate) -> Enrollment:
     course = db.query(Course).filter(Course.id == data.course_id).first()
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+
+    has_ll_doc = (
+        db.query(LearnerDocument)
+        .filter(LearnerDocument.learner_id == learner.id, LearnerDocument.kind == "ll_copy")
+        .first()
+        is not None
+    )
+    if not learner.has_ll and not has_ll_doc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A Learner's Licence (LL) is required before enrolling. Please upload the LL document first.",
+        )
 
     enr = Enrollment(
         learner_id=learner.id,
@@ -243,3 +315,94 @@ def list_timeline(db: Session, learner_id: int) -> list[TimelineEvent]:
         .order_by(TimelineEvent.at.desc(), TimelineEvent.id.desc())
         .all()
     )
+
+def add_extra_classes(db: Session, enrollment_id: int, data: ExtraClassesRequest, actor=None) -> Enrollment:
+    if data.count <= 0 or data.count > 20:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Count must be between 1 and 20")
+    enr = get_enrollment(db, enrollment_id)
+    if not enr:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Enrollment not found")
+
+    enr.lessons_total += data.count
+    enr.extra_lessons_purchased += data.count
+    if enr.status == "completed":
+        enr.status = "active"
+
+    charge_amount = data.count * enr.extra_lesson_price
+    desc = f"Additional {data.count} extra classes" + (f" ({data.reason})" if data.reason else "")
+    db.add(TimelineEvent(
+        learner_id=enr.learner_id,
+        kind="enrollment.extra_classes",
+        title=f"Added {data.count} extra classes (₹{charge_amount})",
+        detail=data.reason,
+        ref_type="enrollment",
+        ref_id=enr.id,
+    ))
+    try:
+        from app.modules.platform.service import log_audit
+        log_audit(db, action="enrollment.extra_classes", entity_type="enrollment", entity_id=enr.id, actor=actor, after={"count": data.count, "amount": charge_amount, "reason": data.reason})
+    except Exception:
+        pass
+    db.commit()
+    db.refresh(enr)
+
+    try:
+        from app.modules.billing.service import add_charge_line
+        add_charge_line(db, enr.learner_id, "extra_lesson", desc, charge_amount, taxable=True)
+    except Exception:
+        pass
+    return enr
+
+def get_learner_workflow(db: Session, learner_id: int) -> dict:
+    learner = get_learner(db, learner_id)
+    if not learner:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Learner not found")
+
+    enq = db.query(Enquiry).filter(Enquiry.learner_id == learner_id).order_by(Enquiry.id.desc()).first()
+    docs = list_documents(db, learner_id)
+    enr = db.query(Enrollment).filter(Enrollment.learner_id == learner_id).order_by(Enrollment.id.desc()).first()
+
+    lessons = []
+    try:
+        lessons = [dict(r) for r in db.execute(text("SELECT id, kind, status, start_at, is_extra FROM lessons WHERE learner_id = :id ORDER BY start_at DESC"), {"id": learner_id}).mappings().all()]
+    except Exception:
+        pass
+
+    trial_lessons = [l for l in lessons if l["kind"] == "trial"]
+    completed_lessons = [l for l in lessons if l["status"] == "completed"]
+
+    licence_stage = None
+    try:
+        row = db.execute(text("SELECT stage FROM licence_cases WHERE learner_id = :id ORDER BY id DESC LIMIT 1"), {"id": learner_id}).mappings().first()
+        if row:
+            licence_stage = row["stage"]
+    except Exception:
+        pass
+
+    outstanding = 0
+    try:
+        from app.modules.billing.service import outstanding_for_learner
+        outstanding = outstanding_for_learner(db, learner_id)
+    except Exception:
+        pass
+
+    return {
+        "learner_id": learner_id,
+        "status": learner.status,
+        "enquiry": {"id": enq.id, "source": enq.source, "trial_outcome": enq.trial_outcome} if enq else None,
+        "trial_count": len(trial_lessons),
+        "docs_complete": docs["checklist"]["complete"],
+        "docs_missing": docs["checklist"]["missing"],
+        "enrollment": {
+            "id": enr.id,
+            "status": enr.status,
+            "lessons_total": enr.lessons_total,
+            "lessons_used": enr.lessons_used,
+            "extra_lessons_purchased": enr.extra_lessons_purchased,
+            "signed": bool(enr.signed_at),
+        } if enr else None,
+        "lessons_booked": len([l for l in lessons if l["status"] == "booked"]),
+        "lessons_completed": len(completed_lessons),
+        "licence_stage": licence_stage,
+        "outstanding": outstanding,
+    }

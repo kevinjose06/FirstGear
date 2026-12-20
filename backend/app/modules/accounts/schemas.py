@@ -18,3 +18,15 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+class UserCreate(BaseModel):
+    name: str
+    phone: str
+    role: str = "staff"
+    learner_id: int | None = None
+    instructor_id: int | None = None
+
+class UserUpdate(BaseModel):
+    name: str | None = None
+    role: str | None = None
+    active: bool | None = None

@@ -12,8 +12,8 @@ const TABS = [
 const STATUS_BADGE = {
   available: "bg-emerald-100 text-emerald-800",
   garage: "bg-amber-100 text-amber-800",
-  breakdown: "bg-rose-100 text-rose-800",
-  open: "bg-rose-100 text-rose-800",
+  breakdown: "bg-[#A32A2A] text-white",
+  open: "bg-[#A32A2A] text-white",
   resolved: "bg-emerald-100 text-emerald-800",
   paid: "bg-emerald-100 text-emerald-800",
   contested: "bg-amber-100 text-amber-800",
@@ -110,7 +110,7 @@ export default function FleetPage() {
   }
 
   async function markSick(inst) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("en-CA");
     await api.post(`/fleet/instructors/${inst.id}/leave`, {
       date_from: today,
       date_to: today,
@@ -121,13 +121,19 @@ export default function FleetPage() {
   }
 
   async function sendToGarage(veh) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString("en-CA");
     await api.post(`/fleet/vehicles/${veh.id}/downtime`, {
       date_from: today,
       date_to: today,
       reason: "garage",
     });
     setToast(`${veh.label} sent to garage; lessons replanned.`);
+    loadAll();
+  }
+
+  async function markAvailable(veh) {
+    await api.patch(`/fleet/vehicles/${veh.id}`, { status: "available" });
+    setToast(`${veh.label} marked available.`);
     loadAll();
   }
 
@@ -170,21 +176,21 @@ export default function FleetPage() {
       </div>
 
       {toast && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-sm">
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-[#F0EEE8] border border-[#D9D5CC] text-[#1F2328] text-sm">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
+      <div className="flex gap-2 border-b border-[#D9D5CC] overflow-x-auto">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border-b-2 transition whitespace-nowrap ${
               tab === id
-                ? "border-indigo-600 text-indigo-600"
+                ? "border-[#1F2328] text-[#8A6A2E]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -196,14 +202,14 @@ export default function FleetPage() {
 
       {tab === "instructors" && (
         <div className="space-y-4">
-          <form onSubmit={handleAddInstructor} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3 items-end">
+          <form onSubmit={handleAddInstructor} className="bg-white rounded-xl border border-[#D9D5CC] p-4 flex flex-wrap gap-3 items-end">
             <input
               type="text"
               required
               placeholder="Name"
               value={instForm.name}
               onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
             />
             <input
               type="text"
@@ -211,12 +217,12 @@ export default function FleetPage() {
               placeholder="Phone"
               value={instForm.phone}
               onChange={(e) => setInstForm({ ...instForm, phone: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-36"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-36"
             />
             <select
               value={instForm.gender}
               onChange={(e) => setInstForm({ ...instForm, gender: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
             >
               <option value="female">Female</option>
               <option value="male">Male</option>
@@ -225,7 +231,7 @@ export default function FleetPage() {
             <select
               value={instForm.shift}
               onChange={(e) => setInstForm({ ...instForm, shift: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
             >
               <option value="morning">Morning</option>
               <option value="evening">Evening</option>
@@ -236,19 +242,19 @@ export default function FleetPage() {
               placeholder="Skills (car,scooter)"
               value={instForm.skills}
               onChange={(e) => setInstForm({ ...instForm, skills: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-36"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-36"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650]"
             >
               <Plus className="w-4 h-4" /> Add Instructor
             </button>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="bg-white rounded-xl border border-[#D9D5CC] overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-slate-50 border-b border-[#D9D5CC]">
                 <tr>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Name</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Phone</th>
@@ -271,7 +277,7 @@ export default function FleetPage() {
                     <td className="px-4 py-2.5 text-right">
                       <button
                         onClick={() => markSick(i)}
-                        className="text-xs px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
+                        className="text-xs px-2.5 py-1 rounded-lg border border-[#A32A2A] text-[#A32A2A] hover:bg-white"
                       >
                         Mark sick today
                       </button>
@@ -286,14 +292,14 @@ export default function FleetPage() {
 
       {tab === "vehicles" && (
         <div className="space-y-4">
-          <form onSubmit={handleAddVehicle} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3 items-end">
+          <form onSubmit={handleAddVehicle} className="bg-white rounded-xl border border-[#D9D5CC] p-4 flex flex-wrap gap-3 items-end">
             <input
               type="text"
               required
               placeholder="Label (e.g. Car 13)"
               value={vehForm.label}
               onChange={(e) => setVehForm({ ...vehForm, label: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-36"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-36"
             />
             <input
               type="text"
@@ -301,12 +307,12 @@ export default function FleetPage() {
               placeholder="Reg No (MH12...)"
               value={vehForm.reg_no}
               onChange={(e) => setVehForm({ ...vehForm, reg_no: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-36"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-36"
             />
             <select
               value={vehForm.kind}
               onChange={(e) => setVehForm({ ...vehForm, kind: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
             >
               <option value="car">Car</option>
               <option value="scooter">Scooter</option>
@@ -316,7 +322,7 @@ export default function FleetPage() {
               placeholder="Model"
               value={vehForm.model}
               onChange={(e) => setVehForm({ ...vehForm, model: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-36"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-36"
             />
             <label className="flex items-center gap-1.5 text-xs text-slate-700 py-2">
               <input
@@ -328,15 +334,15 @@ export default function FleetPage() {
             </label>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650]"
             >
               <Plus className="w-4 h-4" /> Add Vehicle
             </button>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="bg-white rounded-xl border border-[#D9D5CC] overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-slate-50 border-b border-[#D9D5CC]">
                 <tr>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Label</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Reg No</th>
@@ -356,17 +362,26 @@ export default function FleetPage() {
                     <td className="px-4 py-2.5 text-slate-600">{v.model || "—"}</td>
                     <td className="px-4 py-2.5 text-slate-600">{v.dual_control ? "Yes" : "No"}</td>
                     <td className="px-4 py-2.5">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[v.status] || "bg-slate-100"}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[v.status] || "bg-[#F5F3EE]"}`}>
                         {v.status}
                       </span>
                     </td>
                     <td className="px-4 py-2.5 text-right">
-                      <button
-                        onClick={() => sendToGarage(v)}
-                        className="text-xs px-2.5 py-1 rounded-lg border border-amber-200 text-amber-700 hover:bg-amber-50"
-                      >
-                        Send to garage
-                      </button>
+                      {v.status === "available" ? (
+                        <button
+                          onClick={() => sendToGarage(v)}
+                          className="text-xs px-2.5 py-1 rounded border border-[#B45309] text-[#B45309] hover:bg-[#EFECE5]"
+                        >
+                          Send to garage
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => markAvailable(v)}
+                          className="text-xs px-2.5 py-1 rounded border border-[#2F6B52] text-[#2F6B52] hover:bg-[#EFECE5]"
+                        >
+                          Mark available
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -378,14 +393,14 @@ export default function FleetPage() {
 
       {tab === "breakdowns" && (
         <div className="space-y-4">
-          <form onSubmit={handleReportBreakdown} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3 items-end">
+          <form onSubmit={handleReportBreakdown} className="bg-white rounded-xl border border-[#D9D5CC] p-4 flex flex-wrap gap-3 items-end">
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">Vehicle</label>
               <select
                 value={bdVehicleId}
                 onChange={(e) => setBdVehicleId(e.target.value)}
                 required
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
               >
                 <option value="">Select vehicle…</option>
                 {vehicles.map((v) => (
@@ -403,19 +418,19 @@ export default function FleetPage() {
                 value={bdDesc}
                 onChange={(e) => setBdDesc(e.target.value)}
                 placeholder="e.g., Clutch cable snapped at 6:15 AM"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700"
+              className="px-4 py-2 rounded-lg bg-[#A32A2A] text-white text-sm font-medium hover:bg-[#8A2222]"
             >
               Report Breakdown &amp; Replan
             </button>
           </form>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="bg-white rounded-xl border border-[#D9D5CC] p-4">
               <h2 className="text-sm font-bold text-slate-900 mb-3">Recent Incidents</h2>
               <div className="space-y-2">
                 {breakdowns.map((b) => (
@@ -424,7 +439,7 @@ export default function FleetPage() {
                       <div className="text-sm font-medium text-slate-900">
                         Vehicle #{b.vehicle_id} — {b.description}
                       </div>
-                      <span className={`inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[b.status] || "bg-slate-100"}`}>
+                      <span className={`inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium ${STATUS_BADGE[b.status] || "bg-[#F5F3EE]"}`}>
                         {b.status}
                       </span>
                     </div>
@@ -441,7 +456,7 @@ export default function FleetPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-4">
+            <div className="bg-white rounded-xl border border-[#D9D5CC] p-4">
               <h2 className="text-sm font-bold text-slate-900 mb-3">Breakdowns by Vehicle</h2>
               <div className="space-y-1.5 text-sm">
                 {stats.filter((s) => s.total_count > 0).map((s) => (
@@ -463,12 +478,12 @@ export default function FleetPage() {
 
       {tab === "fines" && (
         <div className="space-y-4">
-          <form onSubmit={handleAddFine} className="bg-white rounded-xl border border-slate-200 p-4 flex flex-wrap gap-3 items-end">
+          <form onSubmit={handleAddFine} className="bg-white rounded-xl border border-[#D9D5CC] p-4 flex flex-wrap gap-3 items-end">
             <select
               required
               value={fineForm.vehicle_id}
               onChange={(e) => setFineForm({ ...fineForm, vehicle_id: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm bg-white"
             >
               <option value="">Vehicle…</option>
               {vehicles.map((v) => (
@@ -483,7 +498,7 @@ export default function FleetPage() {
               placeholder="Challan No"
               value={fineForm.challan_no}
               onChange={(e) => setFineForm({ ...fineForm, challan_no: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-40"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-40"
             />
             <input
               type="number"
@@ -491,7 +506,7 @@ export default function FleetPage() {
               placeholder="Amount ₹"
               value={fineForm.amount}
               onChange={(e) => setFineForm({ ...fineForm, amount: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm w-28"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm w-28"
             />
             <input
               type="text"
@@ -499,26 +514,26 @@ export default function FleetPage() {
               placeholder="Offence"
               value={fineForm.offence}
               onChange={(e) => setFineForm({ ...fineForm, offence: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm flex-1 min-w-[160px]"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm flex-1 min-w-[160px]"
             />
             <input
               type="datetime-local"
               required
               value={fineForm.offence_at}
               onChange={(e) => setFineForm({ ...fineForm, offence_at: e.target.value })}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="rounded-lg border border-[#CFCABF] px-3 py-2 text-sm"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#1F2328] text-white text-sm font-medium hover:bg-[#3D4650]"
             >
               <Plus className="w-4 h-4" /> Add Fine
             </button>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <div className="bg-white rounded-xl border border-[#D9D5CC] overflow-x-auto">
             <table className="min-w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-slate-50 border-b border-[#D9D5CC]">
                 <tr>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Challan</th>
                   <th className="text-left px-4 py-2.5 font-semibold text-slate-700">Vehicle</th>
@@ -549,7 +564,7 @@ export default function FleetPage() {
                     <td className="px-4 py-2.5 text-right">
                       <button
                         onClick={() => traceFine(f)}
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-[#1F2328] text-white hover:bg-[#3D4650]"
                       >
                         <Search className="w-3 h-3" /> Trace driver
                       </button>

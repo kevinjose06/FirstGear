@@ -34,7 +34,7 @@ export default function InstructorToday() {
     try {
       await api.post(`/scheduling/lessons/${lesson.id}/complete`);
       // Navigate to Dev 3's notes screen if present, else reload
-      navigate(`/progress/notes/${lesson.id}`);
+      navigate(`/instructor/lesson/${lesson.id}/note`);
     } catch {
       load();
     } finally {
@@ -62,13 +62,13 @@ export default function InstructorToday() {
       {loading ? (
         <div className="text-center py-8 text-slate-500 text-sm">Loading schedule…</div>
       ) : lessons.length === 0 ? (
-        <div className="text-center py-10 bg-white rounded-xl border border-dashed border-slate-300 text-slate-500 text-sm">
+        <div className="text-center py-10 bg-white rounded-xl border border-dashed border-[#CFCABF] text-slate-500 text-sm">
           No lessons assigned today.
         </div>
       ) : (
         <div className="space-y-3">
           {lessons.map((l) => (
-            <div key={l.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+            <div key={l.id} className="bg-white rounded-2xl border border-[#D9D5CC] p-4 space-y-3 shadow-sm">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-lg font-bold text-slate-900">
@@ -78,14 +78,14 @@ export default function InstructorToday() {
                     Learner #{l.learner_id} · Vehicle #{l.vehicle_id} · {l.kind}
                   </div>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-[#F5F3EE] text-slate-700 font-medium">
                   {l.status.replace("_", " ")}
                 </span>
               </div>
 
               {l.pickup && (
                 <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 rounded-lg p-2">
-                  <MapPin className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <MapPin className="w-3.5 h-3.5 text-[#8A6A2E] shrink-0" />
                   <span>{l.pickup_address || "Home pick-up requested"}</span>
                 </div>
               )}
@@ -93,7 +93,7 @@ export default function InstructorToday() {
               <div className="flex gap-2">
                 <a
                   href={`tel:`}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#D9D5CC] text-sm font-medium text-slate-700"
                 >
                   <Phone className="w-4 h-4" /> Call
                 </a>
@@ -102,7 +102,7 @@ export default function InstructorToday() {
                     href={`https://maps.google.com/?q=${encodeURIComponent(l.pickup_address)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700"
+                    className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-[#D9D5CC] text-sm font-medium text-slate-700"
                   >
                     <MapPin className="w-4 h-4" /> Map
                   </a>
@@ -122,7 +122,7 @@ export default function InstructorToday() {
                   <button
                     disabled={busyId === l.id}
                     onClick={() => markNoShow(l)}
-                    className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold hover:bg-rose-100 disabled:opacity-50"
+                    className="flex items-center justify-center gap-1.5 py-3 rounded-xl bg-white border border-[#A32A2A] text-[#A32A2A] text-sm font-semibold hover:bg-[#A32A2A] disabled:opacity-50"
                   >
                     <UserX className="w-4 h-4" />
                     No-show

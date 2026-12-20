@@ -18,7 +18,7 @@ export default function ReadinessList() {
     <div className="mx-auto max-w-3xl p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-slate-900">Test Readiness</h1>
-        <div className="flex rounded-lg bg-slate-100 p-1 text-sm">
+        <div className="flex rounded-lg bg-[#F5F3EE] p-1 text-sm">
           {[
             ["driving", "Driving Test"],
             ["ll", "LL Test"],
@@ -39,11 +39,11 @@ export default function ReadinessList() {
       {loading ? (
         <p className="text-sm text-slate-500">Checking readiness...</p>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-[#D9D5CC] bg-white p-6 text-center text-sm text-slate-500">
           No learners currently meet the {kind.toUpperCase()} test readiness criteria.
         </div>
       ) : (
-        <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <div className="divide-y divide-slate-200 rounded-xl border border-[#D9D5CC] bg-white">
           {items.map((item) => (
             <div key={item.learner_id} className="flex items-center justify-between p-4">
               <div>
